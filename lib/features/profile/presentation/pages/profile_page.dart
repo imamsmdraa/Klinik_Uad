@@ -72,9 +72,22 @@ class ProfilePage extends ConsumerWidget {
         padding: AppSpacing.screenPadding,
         child: Column(
           children: [
-            // User Header Card
-            AppCard(
+            // Rich Emerald User Hero Card
+            Container(
               padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF0A3325),
+                    Color(0xFF145E3E),
+                    Color(0xFF1F7A4D),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: AppShadows.primaryGlow,
+              ),
               child: Column(
                 children: [
                   Row(
@@ -84,16 +97,20 @@ class ProfilePage extends ConsumerWidget {
                           Container(
                             width: 68,
                             height: 68,
+                            padding: const EdgeInsets.all(3),
                             decoration: BoxDecoration(
-                              gradient: AppColors.primaryGradient,
                               shape: BoxShape.circle,
-                              boxShadow: AppShadows.subtle,
+                              border: Border.all(
+                                color: const Color(0xFF86EFAC),
+                                width: 2.2,
+                              ),
                             ),
-                            child: Center(
+                            child: CircleAvatar(
+                              backgroundColor: Colors.white,
                               child: Text(
                                 user.initials,
                                 style: const TextStyle(
-                                  color: Colors.white,
+                                  color: AppColors.primaryDark,
                                   fontSize: 22,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -107,10 +124,10 @@ class ProfilePage extends ConsumerWidget {
                               width: 22,
                               height: 22,
                               decoration: BoxDecoration(
-                                color: AppColors.success,
+                                color: const Color(0xFF22C55E),
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: Colors.white,
+                                  color: const Color(0xFF0D4430),
                                   width: 2,
                                 ),
                               ),
@@ -133,15 +150,15 @@ class ProfilePage extends ConsumerWidget {
                               style: const TextStyle(
                                 fontSize: 17.5,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
+                                color: Colors.white,
                               ),
                             ),
                             const SizedBox(height: 3),
                             Text(
                               '${user.identityNumber} · ${user.roleLabel}',
                               style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textSecondary,
+                                fontSize: 11.5,
+                                color: Color(0xFFD5F3E3),
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -152,15 +169,18 @@ class ProfilePage extends ConsumerWidget {
                                 vertical: 3,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.primaryContainer,
-                                borderRadius: BorderRadius.circular(8),
+                                color: Colors.white.withAlpha(32),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: Colors.white.withAlpha(45),
+                                ),
                               ),
                               child: Text(
                                 user.facultyOrUnit,
                                 style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 10.5,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
+                                  color: Colors.white,
                                 ),
                               ),
                             ),
@@ -170,53 +190,50 @@ class ProfilePage extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 18),
-                  const Divider(color: AppColors.border, height: 1),
-                  const SizedBox(height: 14),
 
-                  // Digital Card Banner trigger
-                  InkWell(
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const DigitalMedicalCardPage(),
-                        ),
-                      );
-                    },
+                  // Digital Card White Action Pill
+                  Material(
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(14),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: AppColors.cardGradient,
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: AppShadows.primaryGlow,
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(
-                            Icons.badge_outlined,
-                            color: Colors.white,
-                            size: 20,
+                    child: InkWell(
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const DigitalMedicalCardPage(),
                           ),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'Buka Kartu Pasien Digital (Kode QR)',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(14),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.qr_code_2_rounded,
+                              color: AppColors.primaryDark,
+                              size: 20,
+                            ),
+                            SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Buka Kartu Pasien Digital (Kode QR)',
+                                style: TextStyle(
+                                  color: AppColors.primaryDark,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
-                          ),
-                          Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            color: Colors.white70,
-                            size: 14,
-                          ),
-                        ],
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: AppColors.primary,
+                              size: 14,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -587,8 +604,18 @@ class _BiometricItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.all(12),
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.white, color.withAlpha(14)],
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: color.withAlpha(42)),
+        boxShadow: AppShadows.subtle,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -607,10 +634,17 @@ class _BiometricItem extends StatelessWidget {
                   ),
                 ),
               ),
-              Icon(icon, size: 16, color: color),
+              Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: color.withAlpha(24),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 15, color: color),
+              ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
@@ -618,7 +652,7 @@ class _BiometricItem extends StatelessWidget {
               Text(
                 value,
                 style: const TextStyle(
-                  fontSize: 18,
+                  fontSize: 19,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),

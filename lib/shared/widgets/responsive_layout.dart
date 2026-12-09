@@ -115,22 +115,28 @@ class ResponsiveNavigationScaffold extends StatelessWidget {
     }
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: IndexedStack(index: currentIndex, children: children),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: AppColors.borderLight, width: 1)),
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x100A3D2C),
-              offset: Offset(0, -4),
-              blurRadius: 18,
-            ),
-          ],
-        ),
-        child: SafeArea(
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: AppColors.borderLight),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x180A3D2C),
+                offset: Offset(0, 8),
+                blurRadius: 24,
+                spreadRadius: -4,
+              ),
+            ],
+          ),
           child: SizedBox(
-            height: 68,
+            height: 58,
             child: Row(
               children: [
                 for (var i = 0; i < items.length; i++)
@@ -166,23 +172,31 @@ class _BottomNavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           AnimatedContainer(
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
             decoration: BoxDecoration(
-              color: isSelected
-                  ? AppColors.primaryContainer
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(18),
+              gradient: isSelected ? AppColors.primaryGradient : null,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: isSelected
+                  ? [
+                      BoxShadow(
+                        color: AppColors.primary.withAlpha(65),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ]
+                  : null,
             ),
             child: Icon(
               isSelected ? item.selectedIcon : item.icon,
-              size: 22,
-              color: isSelected ? AppColors.primary : AppColors.textSecondary,
+              size: 20,
+              color: isSelected ? Colors.white : AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: 3),
@@ -191,9 +205,9 @@ class _BottomNavItem extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 10.5,
+              fontSize: 10,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              color: isSelected ? AppColors.primary : AppColors.textSecondary,
+              color: isSelected ? AppColors.primaryDark : AppColors.textSecondary,
             ),
           ),
         ],

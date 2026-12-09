@@ -5,6 +5,7 @@ import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_buttons.dart';
 import '../../../../shared/widgets/app_cards.dart';
 import '../../../../shared/widgets/app_dialogs.dart';
+import '../../../../shared/widgets/health_visuals.dart';
 import '../../../../shared/widgets/status_badge.dart';
 
 class MedicationReminderPage extends StatefulWidget {
@@ -156,69 +157,85 @@ class _MedicationReminderPageState extends State<MedicationReminderPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Progress Header Card
+            // Progress Header Card with Radial Compliance Gauge
             Container(
-              padding: const EdgeInsets.all(22),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: AppColors.cardGradient,
-                borderRadius: BorderRadius.circular(22),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF0A3325),
+                    Color(0xFF145E3E),
+                    Color(0xFF1F7A4D),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(24),
                 boxShadow: AppShadows.primaryGlow,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Kepatuhan Hari Ini',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                  RadialGaugeWidget(
+                    progress: _progress,
+                    valueText: '${(_progress * 100).round()}%',
+                    subtitle: 'Selesai',
+                    size: 82,
+                    strokeWidth: 8,
+                    trackColor: Colors.white.withAlpha(38),
+                    colors: const [Color(0xFF4ADE80), Color(0xFF2DD4BF)],
+                    valueColor: Colors.white,
+                    subtitleColor: const Color(0xFFBDE8D1),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Flexible(
+                              child: Text(
+                                'Kepatuhan Hari Ini',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withAlpha(34),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                '$_takenCount/${_medicines.length} Dosis',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withAlpha(40),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          '$_takenCount dari ${_medicines.length} Dosis',
+                        const SizedBox(height: 8),
+                        Text(
+                          _progress == 1.0
+                              ? 'Luar biasa! Semua dosis obat hari ini sudah lengkap.'
+                              : 'Tetap disiplin minum obat sesuai anjuran dokter agar pemulihan optimal.',
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: Color(0xFFD5F3E3),
                             fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                            height: 1.4,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: LinearProgressIndicator(
-                      value: _progress,
-                      minHeight: 10,
-                      backgroundColor: Colors.white.withAlpha(50),
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        AppColors.accent,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    _progress == 1.0
-                        ? 'Luar biasa! Semua dosis obat hari ini sudah lengkap.'
-                        : 'Tetap disiplin minum obat sesuai anjuran dokter agar proses penyembuhan optimal.',
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                      height: 1.35,
+                      ],
                     ),
                   ),
                 ],
