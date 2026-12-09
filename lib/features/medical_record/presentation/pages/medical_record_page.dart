@@ -210,7 +210,7 @@ class _MedicalRecordPageState extends ConsumerState<MedicalRecordPage>
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Rekam Medis & EMR'),
+        title: const Text('Rekam Medis Elektronik'),
         actions: [
           IconButton(
             icon: const Icon(Icons.lock_rounded),
@@ -222,7 +222,7 @@ class _MedicalRecordPageState extends ConsumerState<MedicalRecordPage>
           ),
           IconButton(
             icon: const Icon(Icons.picture_as_pdf_rounded),
-            tooltip: 'Unduh EMR',
+            tooltip: 'Unduh Rekam Medis',
             onPressed: () {
               AppSnackBar.showSuccess(
                 context,
@@ -693,7 +693,7 @@ class _MedicalRecordCard extends StatelessWidget {
                   color: AppColors.primary,
                 ),
                 label: const Text(
-                  'Unduh PDF Resume',
+                  'Unduh Ringkasan PDF',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                 ),
               ),

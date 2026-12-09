@@ -203,7 +203,7 @@ class ProfilePage extends ConsumerWidget {
                           SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Buka Kartu Pasien Digital (QR Check-in)',
+                              'Buka Kartu Pasien Digital (Kode QR)',
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 12.5,
@@ -289,7 +289,7 @@ class ProfilePage extends ConsumerWidget {
                         Row(
                           children: [
                             const Text(
-                              'Indeks Massa Tubuh (BMI): ',
+                              'Indeks Massa Tubuh (IMT): ',
                               style: TextStyle(
                                 fontSize: 12.5,
                                 color: AppColors.textSecondary,

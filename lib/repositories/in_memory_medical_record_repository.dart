@@ -52,7 +52,7 @@ final _demoRecords = [
       'Paracetamol 500 mg (3x1 bila demam)',
       'Vitamin C 500 mg (1x1 sesudah makan)',
     ],
-    labResults: 'Rapid Antigen Negatif · Leukosit dalam batas wajar',
+    labResults: 'Tes Antigen Cepat Negatif · Leukosit dalam batas wajar',
     status: 'Selesai',
   ),
   MedicalRecord(
@@ -60,13 +60,13 @@ final _demoRecords = [
     date: '15 Sep 2026',
     clinic: 'Poli Gigi',
     doctor: 'drg. Dimas Prasetyo, Sp.KG',
-    diagnosis: 'Pembersihan Karang Gigi / Scaling (K03.6)',
+    diagnosis: 'Pembersihan Karang Gigi (K03.6)',
     symptoms:
         'Pemeriksaan rutin semesteran, gusi mudah berdarah saat sikat gigi.',
     vitalSigns: 'TD: 120/80 mmHg · Suhu: 36.5°C · Nadi: 76 bpm',
     prescriptions: [
-      'Chlorhexidine Mouthwash 0.2% (2x sehari kumur)',
-      'Asam Mefenamat 500 mg (prn bila linu)',
+      'Obat Kumur Klorheksidin 0.2% (2x sehari kumur)',
+      'Asam Mefenamat 500 mg (bila terasa linu)',
     ],
     labResults: 'Indeks Plak: 18% (Kategori Baik Pasca Pembersihan)',
     status: 'Selesai',

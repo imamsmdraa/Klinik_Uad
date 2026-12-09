@@ -255,13 +255,13 @@ class _BookingPageState extends ConsumerState<BookingPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Booking Dokter'),
+        title: const Text('Pendaftaran Dokter'),
         actions: [
           IconButton(
             icon: const Icon(Icons.history_rounded),
-            tooltip: 'Riwayat Booking',
+            tooltip: 'Riwayat Pendaftaran',
             onPressed: () {
-              AppSnackBar.showInfo(context, 'Membuka riwayat booking...');
+              AppSnackBar.showInfo(context, 'Membuka riwayat pendaftaran...');
             },
           ),
         ],
@@ -640,8 +640,8 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Row(
-                      children: const [
+                    const Row(
+                      children: [
                         Text(
                           'GRATIS',
                           style: TextStyle(
@@ -651,11 +651,15 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                           ),
                         ),
                         SizedBox(width: 6),
-                        Text(
-                          '· UAD Health Pass',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textSecondary,
+                        Flexible(
+                          child: Text(
+                            '· Sivitas UAD',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ),
                       ],
@@ -664,7 +668,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                 ),
               ),
               AppPrimaryButton(
-                text: 'Lanjutkan Booking',
+                text: 'Lanjutkan Daftar',
                 icon: Icons.calendar_month_rounded,
                 onPressed: _showBookingConfirmation,
               ),

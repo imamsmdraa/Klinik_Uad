@@ -6,70 +6,72 @@ import 'package:klinik_uad/main.dart';
 
 void main() {
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+
   Future<void> openHome(WidgetTester tester) async {
-    await tester.tap(find.text('Login'));
+    await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), 'ahmad');
     await tester.enterText(find.byType(TextFormField).at(1), '1234');
-    await tester.ensureVisible(find.text('Login').last);
-    await tester.tap(find.text('Login').last);
+    await tester.ensureVisible(find.text('Masuk').last);
+    await tester.tap(find.text('Masuk').last);
     await tester.pumpAndSettle();
   }
 
-  testWidgets('menampilkan intro dan login Klinik UAD', (tester) async {
+  testWidgets('menampilkan intro dan halaman masuk Klinik UAD', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
 
-    expect(find.textContaining('The best'), findsOneWidget);
-    expect(find.textContaining('your health'), findsOneWidget);
+    expect(find.textContaining('Aplikasi'), findsOneWidget);
+    expect(find.textContaining('kesehatan Anda'), findsOneWidget);
 
-    await tester.tap(find.text('Login'));
+    await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome!'), findsOneWidget);
-    expect(find.text('Login to your account'), findsOneWidget);
+    expect(find.text('Selamat Datang!'), findsOneWidget);
+    expect(find.text('Masuk ke akun Klinik UAD Anda'), findsOneWidget);
   });
 
-  testWidgets('menampilkan dan memvalidasi register Klinik UAD', (
+  testWidgets('menampilkan dan memvalidasi pendaftaran Klinik UAD', (
     tester,
   ) async {
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
 
-    await tester.tap(find.text('Create Account'));
+    await tester.tap(find.text('Buat Akun'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Register'), findsWidgets);
-    expect(find.text('Create your new account'), findsOneWidget);
-    expect(find.text('Confirm Password'), findsOneWidget);
-    expect(find.text('Or continue with'), findsOneWidget);
+    expect(find.text('Daftar Akun'), findsOneWidget);
+    expect(find.text('Buat akun Klinik UAD baru Anda'), findsOneWidget);
+    expect(find.text('Konfirmasi Kata Sandi'), findsOneWidget);
+    expect(find.text('Atau lanjutkan dengan'), findsOneWidget);
 
-    await tester.tap(find.text('Register').last);
+    await tester.ensureVisible(find.text('Daftar').last);
+    await tester.tap(find.text('Daftar').last);
     await tester.pumpAndSettle();
     expect(find.text('Nama lengkap wajib diisi'), findsOneWidget);
   });
 
-  testWidgets('menampilkan beranda Klinik UAD', (tester) async {
+  testWidgets('menampilkan beranda Klinik UAD berbahasa Indonesia', (
+    tester,
+  ) async {
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await openHome(tester);
 
     expect(find.text('KLINIK UAD'), findsOneWidget);
-    expect(find.text('Hello, Ahmad'), findsOneWidget);
+    expect(find.text('Halo, Ahmad'), findsOneWidget);
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tips & Articles'), findsOneWidget);
+    expect(find.text('Tips & Artikel'), findsOneWidget);
   });
 
-  testWidgets('navigasi bawah berpindah ke janji', (tester) async {
+  testWidgets('navigasi bawah berpindah ke janji temu', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await openHome(tester);
 
-    await tester.tap(find.text('Appointments').first);
+    await tester.tap(find.text('Janji Temu').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Medical records'), findsNothing);
-    expect(find.text('Appointments'), findsWidgets);
-    expect(find.text('Booking Dokter'), findsOneWidget);
+    expect(find.text('Pendaftaran Dokter'), findsOneWidget);
   });
 
   testWidgets('navigasi ke rekam medis menampilkan proteksi PIN', (
@@ -78,7 +80,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await openHome(tester);
 
-    await tester.tap(find.text('Records').first);
+    await tester.tap(find.text('Rekam Medis').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Keamanan Rekam Medis'), findsOneWidget);
@@ -91,7 +93,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await openHome(tester);
 
-    await tester.tap(find.text('Alerts').first);
+    await tester.tap(find.text('Pengingat').first);
     await tester.pumpAndSettle();
 
     expect(find.text('Pengingat Minum Obat'), findsOneWidget);
@@ -103,13 +105,13 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await openHome(tester);
 
-    await tester.tap(find.text('Profile').first);
+    await tester.tap(find.text('Profil').first);
     await tester.pumpAndSettle();
 
     expect(find.text('Profil & Kesehatan'), findsOneWidget);
     expect(find.text('Parameter Fisik & Medis'), findsOneWidget);
     expect(
-      find.text('Buka Kartu Pasien Digital (QR Check-in)'),
+      find.text('Buka Kartu Pasien Digital (Kode QR)'),
       findsOneWidget,
     );
   });
@@ -122,25 +124,28 @@ void main() {
     final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(materialApp.theme?.textTheme.bodyMedium?.fontFamily, 'Poppins');
 
-    await tester.tap(find.text('Login'));
+    await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
 
     // Kredensial salah ditolak dengan pesan error
     await tester.enterText(find.byType(TextFormField).at(0), 'ahmad');
     await tester.enterText(find.byType(TextFormField).at(1), 'salah');
-    await tester.ensureVisible(find.text('Login').last);
-    await tester.tap(find.text('Login').last);
+    await tester.ensureVisible(find.text('Masuk').last);
+    await tester.tap(find.text('Masuk').last);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Username/email atau password salah'), findsOneWidget);
+    expect(
+      find.textContaining('Nama pengguna/email atau kata sandi salah'),
+      findsOneWidget,
+    );
 
-    // Login menggunakan akun demo Siti Rahmawati
+    // Masuk menggunakan akun demo Siti Rahmawati
     await tester.enterText(find.byType(TextFormField).at(0), 'siti');
     await tester.enterText(find.byType(TextFormField).at(1), 'siti123');
-    await tester.ensureVisible(find.text('Login').last);
-    await tester.tap(find.text('Login').last);
+    await tester.ensureVisible(find.text('Masuk').last);
+    await tester.tap(find.text('Masuk').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Hello, Siti'), findsOneWidget);
+    expect(find.text('Halo, Siti'), findsOneWidget);
     expect(find.text('B-05'), findsOneWidget);
   });
 }

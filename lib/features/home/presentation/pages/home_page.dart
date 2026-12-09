@@ -32,27 +32,27 @@ class _HomePageState extends State<HomePage> {
     NavigationItemData(
       icon: Icons.home_outlined,
       selectedIcon: Icons.home_rounded,
-      label: 'Home',
+      label: 'Beranda',
     ),
     NavigationItemData(
       icon: Icons.calendar_month_outlined,
       selectedIcon: Icons.calendar_month_rounded,
-      label: 'Appointments',
+      label: 'Janji Temu',
     ),
     NavigationItemData(
       icon: Icons.receipt_long_outlined,
       selectedIcon: Icons.receipt_long_rounded,
-      label: 'Records',
+      label: 'Rekam Medis',
     ),
     NavigationItemData(
       icon: Icons.notifications_none_outlined,
       selectedIcon: Icons.notifications_rounded,
-      label: 'Alerts',
+      label: 'Pengingat',
     ),
     NavigationItemData(
       icon: Icons.person_outline_rounded,
       selectedIcon: Icons.person_rounded,
-      label: 'Profile',
+      label: 'Profil',
     ),
   ];
 
@@ -124,8 +124,8 @@ class _HomeOverview extends ConsumerWidget {
                 ),
                 const SizedBox(height: 22),
                 _SectionTitleRow(
-                  title: 'Tips & Articles',
-                  action: 'Explore',
+                  title: 'Tips & Artikel',
+                  action: 'Jelajahi',
                   onTap: () => AppSnackBar.showInfo(
                     context,
                     'Menampilkan artikel kesehatan terbaru Klinik UAD',
@@ -150,8 +150,8 @@ class _HomeOverview extends ConsumerWidget {
                 ),
                 const SizedBox(height: 24),
                 _SectionTitleRow(
-                  title: 'Today’s Summary',
-                  action: 'See all',
+                  title: 'Ringkasan Hari Ini',
+                  action: 'Lihat semua',
                   onTap: () => onNavigateToTab(2),
                 ),
                 const SizedBox(height: 12),
@@ -422,7 +422,7 @@ class _HeroHealthBanner extends StatelessWidget {
                                 ),
                                 SizedBox(width: 4),
                                 Text(
-                                  'ID Card',
+                                  'Kartu Pasien',
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 11,
@@ -437,7 +437,7 @@ class _HeroHealthBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'Hello, ${user.firstName}',
+                      'Halo, ${user.firstName}',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 25,
@@ -447,7 +447,7 @@ class _HeroHealthBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'Here’s your daily health snapshot.',
+                      'Berikut ringkasan kesehatan harian Anda.',
                       style: TextStyle(
                         color: Colors.white.withAlpha(220),
                         fontSize: 13.5,
@@ -458,14 +458,14 @@ class _HeroHealthBanner extends StatelessWidget {
                     Row(
                       children: [
                         _HeroTag(
-                          label: 'Booking Cepat',
+                          label: 'Buat Janji',
                           icon: Icons.calendar_today_rounded,
                           filled: true,
                           onTap: onBookTap,
                         ),
                         const SizedBox(width: 10),
                         const _HeroTag(
-                          label: 'Good Health',
+                          label: 'Kondisi Sehat',
                           icon: Icons.favorite_rounded,
                         ),
                       ],
@@ -698,42 +698,42 @@ class _QuickAccessSection extends StatelessWidget {
     final services = [
       (
         Icons.event_available_rounded,
-        'Book Doctor',
+        'Daftar Dokter',
         AppColors.primary,
         AppColors.primaryContainer,
         onBookAppointment,
       ),
       (
         Icons.folder_shared_rounded,
-        'Medical Record',
+        'Rekam Medis',
         AppColors.accent,
         AppColors.accentContainer,
         onMedicalRecord,
       ),
       (
         Icons.medication_rounded,
-        'Medication',
+        'Jadwal Obat',
         const Color(0xFFD97706),
         AppColors.warningContainer,
         onMedication,
       ),
       (
         Icons.psychology_rounded,
-        'Consultation',
+        'Konseling',
         const Color(0xFF7C3AED),
         const Color(0xFFF3E8FF),
         onConsultation,
       ),
       (
         Icons.badge_rounded,
-        'Digital Card',
+        'Kartu Digital',
         AppColors.info,
         AppColors.infoContainer,
         onDigitalCard,
       ),
       (
         Icons.monitor_heart_rounded,
-        'Health Profile',
+        'Profil Medis',
         AppColors.danger,
         AppColors.dangerContainer,
         onHealthProfile,
@@ -898,8 +898,8 @@ class _ArticleRow extends StatelessWidget {
       children: [
         Expanded(
           child: _ArticleCard(
-            title: 'Start your day right',
-            subtitle: '3 min read • Nutrition',
+            title: 'Awali Hari Sehat',
+            subtitle: '3 mnt baca • Nutrisi',
             category: 'Nutrisi',
             icon: Icons.eco_rounded,
             gradient: const [Color(0xFF1F7A4D), Color(0xFF4CC38A)],
@@ -910,8 +910,8 @@ class _ArticleRow extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: _ArticleCard(
-            title: '5-min breathing',
-            subtitle: '2 min read • Mindfulness',
+            title: 'Napas 5 Menit',
+            subtitle: '2 mnt baca • Relaksasi',
             category: 'Relaksasi',
             icon: Icons.self_improvement_rounded,
             gradient: const [Color(0xFF0F766E), Color(0xFF2DD4BF)],
@@ -1065,7 +1065,7 @@ class _SummaryRow extends StatelessWidget {
           child: _SummaryItem(
             value: '${user.heartRateBpm}',
             unit: 'bpm',
-            label: 'Heart Rate',
+            label: 'Detak Jantung',
             color: AppColors.primary,
             tint: AppColors.primaryContainer,
           ),
@@ -1074,8 +1074,8 @@ class _SummaryRow extends StatelessWidget {
         Expanded(
           child: _SummaryItem(
             value: user.sleepScore,
-            unit: 'score',
-            label: 'Sleep Score',
+            unit: 'skor',
+            label: 'Skor Tidur',
             color: AppColors.info,
             tint: AppColors.infoContainer,
           ),
@@ -1084,8 +1084,8 @@ class _SummaryRow extends StatelessWidget {
         Expanded(
           child: _SummaryItem(
             value: user.stressLevel,
-            unit: 'level',
-            label: 'Stress',
+            unit: 'tingkat',
+            label: 'Stres',
             color: const Color(0xFFD97706),
             tint: AppColors.warningContainer,
           ),
@@ -1185,28 +1185,28 @@ class _HealthChartGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       children: [
         _HealthChart(
-          title: 'Heart Rate',
+          title: 'Detak Jantung',
           value: '${user.heartRateBpm} bpm',
           icon: Icons.monitor_heart_outlined,
           accentColor: AppColors.primary,
           bars: const [0.58, 0.44, 0.78, 0.90, 0.64, 0.50, 0.76],
         ),
         _HealthChart(
-          title: 'Sleep',
+          title: 'Durasi Tidur',
           value: user.sleepDuration,
           icon: Icons.nightlight_outlined,
           accentColor: AppColors.info,
           bars: const [0.70, 0.85, 0.62, 0.92, 0.80, 0.88, 0.95],
         ),
         _HealthChart(
-          title: 'BP & SpO₂',
+          title: 'Tekanan Darah',
           value: user.bloodPressure,
           icon: Icons.favorite_border_rounded,
           accentColor: AppColors.accent,
           bars: const [0.68, 0.74, 0.70, 0.72, 0.76, 0.72, 0.75],
         ),
         _HealthChart(
-          title: 'Stress',
+          title: 'Tingkat Stres',
           value: user.stressLevel,
           icon: Icons.psychology_outlined,
           accentColor: const Color(0xFFD97706),

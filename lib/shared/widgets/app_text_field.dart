@@ -6,7 +6,7 @@ import '../theme/app_spacing.dart';
 class AppSearchBar extends StatelessWidget {
   const AppSearchBar({
     super.key,
-    this.hintText = 'Search doctors, services...',
+    this.hintText = 'Cari dokter, layanan...',
     this.controller,
     this.onChanged,
     this.onTap,
@@ -64,7 +64,7 @@ class AppSearchBar extends StatelessWidget {
                   ),
                   onPressed: onFilterTap,
                   splashRadius: 20,
-                  tooltip: 'Filter',
+                  tooltip: 'Saring',
                 )
               : null,
           contentPadding: const EdgeInsets.symmetric(

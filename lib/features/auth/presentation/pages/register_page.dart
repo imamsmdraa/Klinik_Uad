@@ -45,7 +45,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
     AppSnackBar.showSuccess(
       context,
-      'Akun ${created.username} berhasil dibuat. Silakan login.',
+      'Akun ${created.username} berhasil dibuat. Silakan masuk.',
     );
     Navigator.pushReplacementNamed(context, '/login');
   }
@@ -78,7 +78,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     alignment: Alignment.centerLeft,
                     child: IconButton(
                       onPressed: () => Navigator.maybePop(context),
-                      tooltip: 'Kembali ke login',
+                      tooltip: 'Kembali ke halaman masuk',
                       style: IconButton.styleFrom(
                         backgroundColor: Colors.white.withAlpha(230),
                         foregroundColor: AppColors.primaryDark,
@@ -120,17 +120,17 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       child: Column(
                         children: [
                           Text(
-                            'Register',
+                            'Daftar Akun',
                             style: Theme.of(context).textTheme.displaySmall
                                 ?.copyWith(
                                   color: AppColors.primaryDark,
-                                  fontSize: 30,
+                                  fontSize: 28,
                                   fontWeight: FontWeight.w800,
                                 ),
                           ),
                           const SizedBox(height: 4),
                           const Text(
-                            'Create your new account',
+                            'Buat akun Klinik UAD baru Anda',
                             style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 14,
@@ -140,7 +140,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           const SizedBox(height: 24),
                           AuthField(
                             controller: _nameController,
-                            hintText: 'Full name',
+                            hintText: 'Nama Lengkap',
                             icon: Icons.account_circle_outlined,
                             textInputAction: TextInputAction.next,
                             validator: (value) =>
@@ -149,7 +149,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           const SizedBox(height: 12),
                           AuthField(
                             controller: _emailController,
-                            hintText: 'user@webmail.uad.ac.id',
+                            hintText: 'nama@webmail.uad.ac.id',
                             icon: Icons.email_outlined,
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.next,
@@ -166,7 +166,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           const SizedBox(height: 12),
                           AuthField(
                             controller: _passwordController,
-                            hintText: 'Password',
+                            hintText: 'Kata Sandi',
                             icon: Icons.lock_outline_rounded,
                             obscureText: _obscurePassword,
                             textInputAction: TextInputAction.next,
@@ -184,13 +184,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                             ),
                             validator: (value) =>
                                 value == null || value.length < 6
-                                ? 'Password minimal 6 karakter'
+                                ? 'Kata sandi minimal 6 karakter'
                                 : null,
                           ),
                           const SizedBox(height: 12),
                           AuthField(
                             controller: _confirmPasswordController,
-                            hintText: 'Confirm Password',
+                            hintText: 'Konfirmasi Kata Sandi',
                             icon: Icons.lock_outline_rounded,
                             obscureText: _obscureConfirmPassword,
                             textInputAction: TextInputAction.done,
@@ -210,10 +210,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Konfirmasi password wajib diisi';
+                                return 'Konfirmasi kata sandi wajib diisi';
                               }
                               if (value != _passwordController.text) {
-                                return 'Password belum sama';
+                                return 'Kata sandi belum sama';
                               }
                               return null;
                             },
@@ -243,7 +243,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                                 ),
                               ),
                               child: const Text(
-                                'Register',
+                                'Daftar',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -264,7 +264,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     alignment: WrapAlignment.center,
                     children: [
                       const Text(
-                        'Already have an account?  ',
+                        'Sudah punya akun?  ',
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 13.5,
@@ -274,7 +274,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                         onTap: () =>
                             Navigator.pushReplacementNamed(context, '/login'),
                         child: const Text(
-                          'Login',
+                          'Masuk',
                           style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 13.5,
@@ -306,7 +306,7 @@ class _OrDivider extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Text(
-            'Or continue with',
+            'Atau lanjutkan dengan',
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),

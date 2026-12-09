@@ -45,7 +45,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     if (account == null) {
       setState(() {
         _authError =
-            'Username/email atau password salah. Gunakan salah satu Akun Demo di bawah.';
+            'Nama pengguna/email atau kata sandi salah. Gunakan salah satu Akun Demo di bawah.';
       });
       return;
     }
@@ -66,7 +66,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     } else {
       AppSnackBar.showInfo(
         context,
-        'Akun demo ${account.fullName} diisi. Tekan tombol Login untuk masuk.',
+        'Akun demo ${account.fullName} diisi. Tekan tombol Masuk untuk melanjutkan.',
       );
     }
   }
@@ -148,7 +148,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            'User: ${account.username}  ·  Pass: ${account.password}',
+                            'Pengguna: ${account.username}  ·  Sandi: ${account.password}',
                             style: const TextStyle(
                               fontSize: 11.5,
                               color: AppColors.textSecondary,
@@ -177,7 +177,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         ),
                       ),
                       child: const Text(
-                        'Masuk',
+                        'Pilih',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -296,20 +296,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       child: Column(
                         children: [
                           Text(
-                            'Welcome!',
+                            'Selamat Datang!',
                             style: Theme.of(context).textTheme.displaySmall
                                 ?.copyWith(
                                   color: AppColors.primaryDark,
-                                  fontSize: 30,
+                                  fontSize: 28,
                                   fontWeight: FontWeight.w800,
                                 ),
                           ),
                           const SizedBox(height: 4),
                           const Text(
-                            'Login to your account',
+                            'Masuk ke akun Klinik UAD Anda',
                             style: TextStyle(
                               color: AppColors.textSecondary,
-                              fontSize: 14.5,
+                              fontSize: 14,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -352,18 +352,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
                           AuthField(
                             controller: _usernameController,
-                            hintText: 'Username atau Email',
+                            hintText: 'Nama Pengguna atau Email',
                             icon: Icons.person_outline_rounded,
                             textInputAction: TextInputAction.next,
                             validator: (value) =>
                                 value == null || value.trim().isEmpty
-                                ? 'Username wajib diisi'
+                                ? 'Nama pengguna wajib diisi'
                                 : null,
                           ),
                           const SizedBox(height: 12),
                           AuthField(
                             controller: _passwordController,
-                            hintText: 'Password',
+                            hintText: 'Kata Sandi',
                             icon: Icons.lock_outline_rounded,
                             obscureText: _obscurePassword,
                             textInputAction: TextInputAction.done,
@@ -382,7 +382,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             ),
                             validator: (value) =>
                                 value == null || value.length < 4
-                                ? 'Password minimal 4 karakter'
+                                ? 'Kata sandi minimal 4 karakter'
                                 : null,
                           ),
                           const SizedBox(height: 10),
@@ -404,7 +404,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               ),
                               const SizedBox(width: 6),
                               const Text(
-                                'Remember me',
+                                'Ingat saya',
                                 style: TextStyle(
                                   fontSize: 12.5,
                                   color: AppColors.textSecondary,
@@ -413,10 +413,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               const Spacer(),
                               TextButton(
                                 onPressed: () => _showMessage(
-                                  'Fitur pemulihan password segera tersedia',
+                                  'Fitur pemulihan kata sandi segera tersedia',
                                 ),
                                 child: const Text(
-                                  'Forgot Password?',
+                                  'Lupa Kata Sandi?',
                                   style: TextStyle(
                                     color: AppColors.primary,
                                     fontSize: 12.5,
@@ -452,7 +452,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 ),
                               ),
                               child: const Text(
-                                'Login',
+                                'Masuk',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -581,7 +581,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     alignment: WrapAlignment.center,
                     children: [
                       const Text(
-                        'Don’t Have an account?  ',
+                        'Belum punya akun?  ',
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 13.5,
@@ -590,7 +590,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       GestureDetector(
                         onTap: () => Navigator.pushNamed(context, '/register'),
                         child: const Text(
-                          'Sign up',
+                          'Daftar',
                           style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 13.5,

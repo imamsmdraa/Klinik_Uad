@@ -148,7 +148,7 @@ class _DigitalMedicalCardPageState
                       const SizedBox(width: 12),
                       const Expanded(
                         child: Text(
-                          'Self Check-In Kiosk',
+                          'Anjungan Daftar Mandiri',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -178,7 +178,7 @@ class _DigitalMedicalCardPageState
                   ),
                   const SizedBox(height: 12),
                   const Text(
-                    'Pindai QR Code di atas pada scanner mesin anjungan mandiri saat tiba di Klinik Kampus UAD untuk langsung konfirmasi kehadiran dan memanggil antrean.',
+                    'Pindai Kode QR di atas pada pemindai mesin anjungan mandiri saat tiba di Klinik Kampus UAD untuk langsung konfirmasi kehadiran dan memanggil antrean.',
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.45,
@@ -209,7 +209,7 @@ class _DigitalMedicalCardPageState
             ),
             const SizedBox(height: 12),
             AppOutlinedButton(
-              text: 'Simpan ke Apple Wallet / Google Wallet',
+              text: 'Simpan ke Dompet Digital',
               icon: Icons.account_balance_wallet_outlined,
               onPressed: () {
                 AppSnackBar.showSuccess(
@@ -443,7 +443,7 @@ class _CardBackView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: const Text(
-                  'CONFIDENTIAL',
+                  'RAHASIA',
                   style: TextStyle(
                     color: AppColors.danger,
                     fontSize: 9,

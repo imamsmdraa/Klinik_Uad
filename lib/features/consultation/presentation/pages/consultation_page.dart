@@ -75,7 +75,7 @@ class _ConsultationPageState extends ConsumerState<ConsultationPage> {
                 context: context,
                 title: 'Kerahasiaan Terjamin',
                 message:
-                    'Konseling di Klinik UAD mematuhi Kode Etik Psikologi Indonesia. Data percakapan dienkripsi end-to-end dan tidak dibagikan ke pihak akademik.',
+                    'Konseling di Klinik UAD mematuhi Kode Etik Psikologi Indonesia. Data percakapan dienkripsi ujung-ke-ujung dan tidak dibagikan ke pihak akademik.',
                 confirmLabel: 'Mengerti',
                 icon: Icons.verified_user_rounded,
                 confirmColor: AppColors.primary,
@@ -102,7 +102,7 @@ class _ConsultationPageState extends ConsumerState<ConsultationPage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _TabButton(
-                    title: 'Sesi Chat Aktif',
+                    title: 'Sesi Obrolan Aktif',
                     isSelected: _tabIndex == 1,
                     onTap: () => setState(() => _tabIndex = 1),
                   ),

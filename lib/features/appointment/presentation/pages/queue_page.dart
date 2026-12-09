@@ -48,7 +48,7 @@ class _QueuePageState extends ConsumerState<QueuePage>
       setState(() => _isRefreshing = false);
       AppSnackBar.showSuccess(
         context,
-        'Data antrean diperbarui secara realtime',
+        'Data antrean diperbarui secara langsung',
       );
     }
   }
@@ -277,7 +277,7 @@ class _QueuePageState extends ConsumerState<QueuePage>
                   children: const [
                     _TimelineStep(
                       stepNumber: 1,
-                      title: 'Pendaftaran Janji Online',
+                      title: 'Pendaftaran Janji Daring',
                       subtitle: 'Selesai pukul 08:30 via aplikasi Klinik UAD',
                       isCompleted: true,
                       isActive: false,
@@ -350,7 +350,7 @@ class _QueuePageState extends ConsumerState<QueuePage>
 
               // Emergency Assistance
               AppOutlinedButton(
-                text: 'Bantuan Antrean / Reschedule',
+                text: 'Bantuan Antrean / Ubah Jadwal',
                 icon: Icons.support_agent_rounded,
                 onPressed: () {
                   AppBottomSheet.show(
@@ -383,14 +383,14 @@ class _QueuePageState extends ConsumerState<QueuePage>
                             color: AppColors.danger,
                           ),
                           title: const Text('Batalkan Antrean'),
-                          subtitle: const Text('Batalkan nomor antrean A-12'),
+                          subtitle: Text('Batalkan nomor antrean ${user.queueNumber}'),
                           onTap: () {
                             Navigator.pop(context);
                             AppDialog.showConfirmation(
                               context: context,
                               title: 'Batalkan Antrean?',
                               message:
-                                  'Apakah Anda yakin ingin membatalkan antrean A-12 hari ini?',
+                                  'Apakah Anda yakin ingin membatalkan antrean ${user.queueNumber} hari ini?',
                               confirmLabel: 'Ya, Batalkan',
                               confirmColor: AppColors.danger,
                             );

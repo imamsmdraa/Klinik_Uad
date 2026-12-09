@@ -100,18 +100,18 @@ class IntroPage extends StatelessWidget {
 
                   // Hero Typography
                   Text(
-                    'The best\napp for\nyour health',
+                    'Aplikasi\nterbaik untuk\nkesehatan Anda',
                     style: Theme.of(context).textTheme.displayLarge?.copyWith(
                       color: Colors.white,
-                      fontSize: 40,
-                      height: 1.12,
+                      fontSize: 38,
+                      height: 1.14,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.8,
                     ),
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    'Booking dokter, pantau antrean realtime, dan akses rekam medis kampus Universitas Ahmad Dahlan dalam satu genggaman.',
+                    'Pesan dokter, pantau antrean secara langsung, dan akses rekam medis kampus Universitas Ahmad Dahlan dalam satu genggaman.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Colors.white.withAlpha(220),
                       fontSize: 14,
@@ -127,15 +127,15 @@ class IntroPage extends StatelessWidget {
                     children: [
                       _IntroFeatureChip(
                         icon: Icons.calendar_month_rounded,
-                        label: 'Booking Cepat',
+                        label: 'Daftar Cepat',
                       ),
                       _IntroFeatureChip(
                         icon: Icons.confirmation_number_rounded,
-                        label: 'Antrean Live',
+                        label: 'Antrean Langsung',
                       ),
                       _IntroFeatureChip(
                         icon: Icons.shield_rounded,
-                        label: 'EMR Terproteksi PIN',
+                        label: 'Rekam Medis Ber-PIN',
                       ),
                     ],
                   ),
@@ -161,7 +161,7 @@ class IntroPage extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            'Login',
+                            'Masuk',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -195,7 +195,7 @@ class IntroPage extends StatelessWidget {
                         ),
                       ),
                       child: const Text(
-                        'Create Account',
+                        'Buat Akun',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 15,
