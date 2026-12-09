@@ -119,11 +119,18 @@ class ResponsiveNavigationScaffold extends StatelessWidget {
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           color: Colors.white,
-          border: Border(top: BorderSide(color: AppColors.border, width: 1)),
+          border: Border(top: BorderSide(color: AppColors.borderLight, width: 1)),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x100A3D2C),
+              offset: Offset(0, -4),
+              blurRadius: 18,
+            ),
+          ],
         ),
         child: SafeArea(
           child: SizedBox(
-            height: 64,
+            height: 68,
             child: Row(
               children: [
                 for (var i = 0; i < items.length; i++)
@@ -163,13 +170,14 @@ class _BottomNavItem extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
             decoration: BoxDecoration(
               color: isSelected
                   ? AppColors.primaryContainer
                   : Colors.transparent,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
             ),
             child: Icon(
               isSelected ? item.selectedIcon : item.icon,
@@ -177,11 +185,13 @@ class _BottomNavItem extends StatelessWidget {
               color: isSelected ? AppColors.primary : AppColors.textSecondary,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 3),
           Text(
             item.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 10.5,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               color: isSelected ? AppColors.primary : AppColors.textSecondary,
             ),

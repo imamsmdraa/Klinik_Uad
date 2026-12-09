@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../providers/app_providers.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_shadows.dart';
 import '../../../../shared/theme/app_spacing.dart';
@@ -7,14 +9,14 @@ import '../../../../shared/widgets/app_cards.dart';
 import '../../../../shared/widgets/app_dialogs.dart';
 import '../../../../shared/widgets/status_badge.dart';
 
-class QueuePage extends StatefulWidget {
+class QueuePage extends ConsumerStatefulWidget {
   const QueuePage({super.key});
 
   @override
-  State<QueuePage> createState() => _QueuePageState();
+  ConsumerState<QueuePage> createState() => _QueuePageState();
 }
 
-class _QueuePageState extends State<QueuePage>
+class _QueuePageState extends ConsumerState<QueuePage>
     with SingleTickerProviderStateMixin {
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
@@ -53,6 +55,8 @@ class _QueuePageState extends State<QueuePage>
 
   @override
   Widget build(BuildContext context) {
+    final user = ref.watch(currentUserProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -98,38 +102,45 @@ class _QueuePageState extends State<QueuePage>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const StatusBadge(
-                          label: 'Hari Ini · Poli Umum',
+                        StatusBadge(
+                          label: 'Hari Ini · ${user.queuePoli}',
                           type: BadgeType.primary,
                           icon: Icons.calendar_today_rounded,
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.accentContainer,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.room_rounded,
-                                size: 14,
-                                color: AppColors.onAccent,
-                              ),
-                              SizedBox(width: 4),
-                              Text(
-                                'Ruang 102 · dr. Alya Rahman',
-                                style: TextStyle(
+                        Flexible(
+                          child: Container(
+                            margin: const EdgeInsets.only(left: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.accentContainer,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.room_rounded,
+                                  size: 14,
                                   color: AppColors.onAccent,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    user.queueDoctor,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: AppColors.onAccent,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -164,9 +175,9 @@ class _QueuePageState extends State<QueuePage>
                             ),
                           ],
                         ),
-                        child: const Text(
-                          'A-12',
-                          style: TextStyle(
+                        child: Text(
+                          user.queueNumber,
+                          style: const TextStyle(
                             fontSize: 44,
                             fontWeight: FontWeight.w900,
                             color: AppColors.primary,
@@ -195,20 +206,20 @@ class _QueuePageState extends State<QueuePage>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Column(
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            const Text(
                               'Sedang Dilayani',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: AppColors.textSecondary,
                               ),
                             ),
-                            SizedBox(height: 2),
+                            const SizedBox(height: 2),
                             Text(
-                              'A-08 (4 pasien lagi)',
-                              style: TextStyle(
+                              user.queueNowServing,
+                              style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textPrimary,
@@ -236,8 +247,8 @@ class _QueuePageState extends State<QueuePage>
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  '~18 Menit',
-                                  style: TextStyle(
+                                  user.queueWaitMinutes,
+                                  style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w800,
                                     color: AppColors.primary,

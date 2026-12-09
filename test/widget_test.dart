@@ -113,4 +113,34 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('menggunakan font Poppins dan mendukung akun demo lain', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ProviderScope(child: MyApp()));
+
+    final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(materialApp.theme?.textTheme.bodyMedium?.fontFamily, 'Poppins');
+
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+
+    // Kredensial salah ditolak dengan pesan error
+    await tester.enterText(find.byType(TextFormField).at(0), 'ahmad');
+    await tester.enterText(find.byType(TextFormField).at(1), 'salah');
+    await tester.ensureVisible(find.text('Login').last);
+    await tester.tap(find.text('Login').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Username/email atau password salah'), findsOneWidget);
+
+    // Login menggunakan akun demo Siti Rahmawati
+    await tester.enterText(find.byType(TextFormField).at(0), 'siti');
+    await tester.enterText(find.byType(TextFormField).at(1), 'siti123');
+    await tester.ensureVisible(find.text('Login').last);
+    await tester.tap(find.text('Login').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hello, Siti'), findsOneWidget);
+    expect(find.text('B-05'), findsOneWidget);
+  });
 }

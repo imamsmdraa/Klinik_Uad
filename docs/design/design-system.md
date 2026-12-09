@@ -38,7 +38,7 @@ Status & Feedback:
 
 ## 2. Tipografi (Typography Scale)
 
-Menggunakan standar font sistem bawaan Google Fonts (Inter / Roboto) yang dirancang untuk keterbacaan tinggi pada teks data medis:
+Menggunakan font **Poppins** (dibundel secara lokal untuk dukungan penuh offline) yang modern, ramah, dan memiliki keterbacaan tinggi pada teks data medis:
 
 | Role Tipografi | Ukuran (sp) | Bobot (Weight) | Penggunaan |
 |---|---|---|---|

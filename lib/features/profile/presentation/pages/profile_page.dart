@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../models/demo_account.dart';
+import '../../../../providers/app_providers.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_shadows.dart';
 import '../../../../shared/theme/app_spacing.dart';
@@ -8,18 +12,56 @@ import '../../../../shared/widgets/app_dialogs.dart';
 import '../../../../shared/widgets/status_badge.dart';
 import 'digital_medical_card_page.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
+  void _showSwitchDemoSheet(BuildContext context, WidgetRef ref) {
+    final accounts = ref.read(demoAuthRepositoryProvider).accounts;
+    final activeUser = ref.read(currentUserProvider);
+
+    AppBottomSheet.show(
+      context: context,
+      title: 'Ganti Akun Demo',
+      subtitle: 'Beralih cepat antar profil demo Klinik UAD',
+      content: Column(
+        children: [
+          for (final account in accounts) ...[
+            _DemoSwitchTile(
+              account: account,
+              isActive: account.id == activeUser.id,
+              onTap: () {
+                ref.read(currentUserProvider.notifier).state = account;
+                Navigator.pop(context);
+                AppSnackBar.showSuccess(
+                  context,
+                  'Beralih ke akun ${account.fullName} (${account.roleLabel})',
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(currentUserProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Profil & Kesehatan'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.switch_account_rounded),
+            tooltip: 'Ganti Akun Demo',
+            onPressed: () => _showSwitchDemoSheet(context, ref),
+          ),
+          IconButton(
             icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Pengaturan',
             onPressed: () {
               AppSnackBar.showInfo(context, 'Pengaturan akun dan preferensi');
             },
@@ -47,10 +89,10 @@ class ProfilePage extends StatelessWidget {
                               shape: BoxShape.circle,
                               boxShadow: AppShadows.subtle,
                             ),
-                            child: const Center(
+                            child: Center(
                               child: Text(
-                                'AN',
-                                style: TextStyle(
+                                user.initials,
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 22,
                                   fontWeight: FontWeight.w800,
@@ -62,8 +104,8 @@ class ProfilePage extends StatelessWidget {
                             right: 0,
                             bottom: 0,
                             child: Container(
-                              width: 20,
-                              height: 20,
+                              width: 22,
+                              height: 22,
                               decoration: BoxDecoration(
                                 color: AppColors.success,
                                 shape: BoxShape.circle,
@@ -86,36 +128,36 @@ class ProfilePage extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Ahmad Nur Hidayat',
-                              style: TextStyle(
-                                fontSize: 18,
+                            Text(
+                              user.fullName,
+                              style: const TextStyle(
+                                fontSize: 17.5,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.textPrimary,
                               ),
                             ),
-                            const SizedBox(height: 4),
-                            const Text(
-                              'NIM: 2100018099 · Mahasiswa Aktif',
-                              style: TextStyle(
+                            const SizedBox(height: 3),
+                            Text(
+                              '${user.identityNumber} · ${user.roleLabel}',
+                              style: const TextStyle(
                                 fontSize: 12,
                                 color: AppColors.textSecondary,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 7),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
+                                horizontal: 9,
                                 vertical: 3,
                               ),
                               decoration: BoxDecoration(
                                 color: AppColors.primaryContainer,
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Text(
-                                'Fakultas Teknologi Industri',
-                                style: TextStyle(
+                              child: Text(
+                                user.facultyOrUnit,
+                                style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.primary,
@@ -140,15 +182,16 @@ class ProfilePage extends StatelessWidget {
                         ),
                       );
                     },
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
-                        vertical: 10,
+                        vertical: 12,
                       ),
                       decoration: BoxDecoration(
                         gradient: AppColors.cardGradient,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: AppShadows.primaryGlow,
                       ),
                       child: const Row(
                         children: [
@@ -163,7 +206,7 @@ class ProfilePage extends StatelessWidget {
                               'Buka Kartu Pasien Digital (QR Check-in)',
                               style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 13,
+                                fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -190,8 +233,8 @@ class ProfilePage extends StatelessWidget {
                 Expanded(
                   child: _BiometricItem(
                     label: 'Gol. Darah',
-                    value: 'O+',
-                    unit: 'Rhesus Positif',
+                    value: user.bloodType,
+                    unit: user.rhesusLabel,
                     color: AppColors.danger,
                     icon: Icons.water_drop_rounded,
                   ),
@@ -200,7 +243,7 @@ class ProfilePage extends StatelessWidget {
                 Expanded(
                   child: _BiometricItem(
                     label: 'Tinggi Badan',
-                    value: '175',
+                    value: '${user.heightCm}',
                     unit: 'cm',
                     color: AppColors.primary,
                     icon: Icons.height_rounded,
@@ -210,7 +253,7 @@ class ProfilePage extends StatelessWidget {
                 Expanded(
                   child: _BiometricItem(
                     label: 'Berat Badan',
-                    value: '68',
+                    value: '${user.weightKg}',
                     unit: 'kg',
                     color: AppColors.accent,
                     icon: Icons.monitor_weight_rounded,
@@ -239,22 +282,22 @@ class ProfilePage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 14),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            Text(
+                            const Text(
                               'Indeks Massa Tubuh (BMI): ',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 12.5,
                                 color: AppColors.textSecondary,
                               ),
                             ),
                             Text(
-                              '22.2',
-                              style: TextStyle(
+                              user.bmiValue.toStringAsFixed(1),
+                              style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.textPrimary,
@@ -262,10 +305,10 @@ class ProfilePage extends StatelessWidget {
                             ),
                           ],
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
-                          'Kategori: Berat Badan Ideal & Sehat',
-                          style: TextStyle(
+                          user.bmiCategory,
+                          style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: AppColors.success,
@@ -274,7 +317,7 @@ class ProfilePage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const StatusBadge(label: 'Normal', type: BadgeType.success),
+                  StatusBadge(label: user.bmiBadge, type: BadgeType.success),
                 ],
               ),
             ),
@@ -291,21 +334,21 @@ class ProfilePage extends StatelessWidget {
                     icon: Icons.warning_amber_rounded,
                     iconColor: AppColors.warning,
                     title: 'Alergi Obat & Makanan',
-                    value: 'Penisilin, Makanan Laut (Seafood)',
+                    value: user.allergies,
                   ),
                   const Divider(color: AppColors.border, height: 20),
                   _InfoRow(
                     icon: Icons.history_edu_rounded,
                     iconColor: AppColors.info,
                     title: 'Riwayat Penyakit Kronis',
-                    value: 'Tidak ada catatan penyakit kronis aktif',
+                    value: user.chronicConditions,
                   ),
                   const Divider(color: AppColors.border, height: 20),
                   _InfoRow(
                     icon: Icons.medical_services_outlined,
                     iconColor: AppColors.primary,
                     title: 'Vaksinasi Terakhir',
-                    value: 'COVID-19 Booster 2, Influenza (Okt 2025)',
+                    value: user.lastVaccination,
                   ),
                 ],
               ),
@@ -333,22 +376,22 @@ class ProfilePage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 14),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Ibu Hj. Maryam (Ibu Kandung)',
-                          style: TextStyle(
-                            fontSize: 14,
+                          user.emergencyContactName,
+                          style: const TextStyle(
+                            fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
-                          '0812-3456-7890 · Terverifikasi',
-                          style: TextStyle(
+                          '${user.emergencyContactPhone} · Terverifikasi',
+                          style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,
                           ),
@@ -364,7 +407,7 @@ class ProfilePage extends StatelessWidget {
                     onPressed: () {
                       AppSnackBar.showInfo(
                         context,
-                        'Menghubungkan ke kontak darurat...',
+                        'Menghubungkan ke ${user.emergencyContactName}...',
                       );
                     },
                   ),
@@ -373,11 +416,17 @@ class ProfilePage extends StatelessWidget {
             ),
             const SizedBox(height: 24),
 
-            // Settings & Logout
+            // Settings & Demo Switcher
             AppCard(
               padding: EdgeInsets.zero,
               child: Column(
                 children: [
+                  _SettingsTile(
+                    icon: Icons.switch_account_rounded,
+                    title: 'Ganti Akun Demo (${user.username})',
+                    onTap: () => _showSwitchDemoSheet(context, ref),
+                  ),
+                  const Divider(color: AppColors.border, height: 1),
                   _SettingsTile(
                     icon: Icons.lock_outline_rounded,
                     title: 'Keamanan & PIN Rekam Medis',
@@ -416,19 +465,104 @@ class ProfilePage extends StatelessWidget {
             AppOutlinedButton(
               text: 'Keluar dari Akun',
               icon: Icons.logout_rounded,
-              onPressed: () {
-                AppDialog.showConfirmation(
+              width: double.infinity,
+              height: 48,
+              onPressed: () async {
+                final confirmed = await AppDialog.showConfirmation(
                   context: context,
                   title: 'Konfirmasi Keluar',
                   message:
-                      'Apakah Anda yakin ingin keluar dari aplikasi Klinik UAD?',
+                      'Apakah Anda yakin ingin keluar dari akun ${user.fullName}?',
                   confirmLabel: 'Keluar',
                   confirmColor: AppColors.danger,
                   icon: Icons.logout_rounded,
                 );
+                if (confirmed == true && context.mounted) {
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    '/intro',
+                    (_) => false,
+                  );
+                }
               },
             ),
             const SizedBox(height: 32),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DemoSwitchTile extends StatelessWidget {
+  const _DemoSwitchTile({
+    required this.account,
+    required this.isActive,
+    required this.onTap,
+  });
+
+  final DemoAccount account;
+  final bool isActive;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isActive ? AppColors.primaryContainer : AppColors.surfaceSubtle,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isActive ? AppColors.primary : AppColors.border,
+            width: isActive ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 20,
+              backgroundColor: Color(account.badgeColorValue).withAlpha(30),
+              child: Text(
+                account.initials,
+                style: TextStyle(
+                  color: Color(account.badgeColorValue),
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    account.fullName,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    '${account.roleLabel} · ${account.username}',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (isActive)
+              const Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.primary,
+                size: 20,
+              ),
           ],
         ),
       ),
@@ -461,12 +595,16 @@ class _BiometricItem extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
               Icon(icon, size: 16, color: color),
@@ -569,7 +707,7 @@ class _SettingsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon, color: AppColors.textPrimary, size: 22),
+      leading: Icon(icon, color: AppColors.primaryDark, size: 22),
       title: Text(
         title,
         style: const TextStyle(

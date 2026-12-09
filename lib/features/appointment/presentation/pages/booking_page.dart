@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../providers/app_providers.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_shadows.dart';
 import '../../../../shared/theme/app_spacing.dart';
@@ -7,16 +9,18 @@ import '../../../../shared/widgets/app_cards.dart';
 import '../../../../shared/widgets/app_dialogs.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/status_badge.dart';
+import 'queue_page.dart';
 
-class BookingPage extends StatefulWidget {
+class BookingPage extends ConsumerStatefulWidget {
   const BookingPage({super.key});
 
   @override
-  State<BookingPage> createState() => _BookingPageState();
+  ConsumerState<BookingPage> createState() => _BookingPageState();
 }
 
-class _BookingPageState extends State<BookingPage> {
+class _BookingPageState extends ConsumerState<BookingPage> {
   String _selectedSpecialty = 'Semua';
+  String _searchQuery = '';
   int _selectedDateIndex = 0;
   String? _selectedTimeSlot;
   _DoctorItem? _selectedDoctor;
@@ -119,8 +123,17 @@ class _BookingPageState extends State<BookingPage> {
   }
 
   List<_DoctorItem> get _filteredDoctors {
-    if (_selectedSpecialty == 'Semua') return _doctors;
-    return _doctors.where((d) => d.specialty == _selectedSpecialty).toList();
+    return _doctors.where((d) {
+      final matchesSpecialty =
+          _selectedSpecialty == 'Semua' || d.specialty == _selectedSpecialty;
+      final q = _searchQuery.trim().toLowerCase();
+      final matchesQuery =
+          q.isEmpty ||
+          d.name.toLowerCase().contains(q) ||
+          d.specialty.toLowerCase().contains(q) ||
+          d.hospital.toLowerCase().contains(q);
+      return matchesSpecialty && matchesQuery;
+    }).toList();
   }
 
   void _showBookingConfirmation() {
@@ -130,6 +143,7 @@ class _BookingPageState extends State<BookingPage> {
     }
 
     final selectedDate = _dates[_selectedDateIndex];
+    final user = ref.read(currentUserProvider);
 
     AppBottomSheet.show(
       context: context,
@@ -192,9 +206,9 @@ class _BookingPageState extends State<BookingPage> {
             icon: Icons.calendar_month_rounded,
           ),
           const SizedBox(height: 10),
-          const _ConfirmationRow(
+          _ConfirmationRow(
             label: 'Nama Pasien',
-            value: 'Ahmad Nur Hidayat (NIM: 2100018099)',
+            value: '${user.fullName} (${user.identityNumber})',
             icon: Icons.person_rounded,
           ),
           const SizedBox(height: 10),
@@ -215,17 +229,22 @@ class _BookingPageState extends State<BookingPage> {
       action: AppPrimaryButton(
         text: 'Konfirmasi & Dapatkan Antrean',
         icon: Icons.check_circle_outline_rounded,
-        onPressed: () {
+        onPressed: () async {
           Navigator.pop(context);
-          AppDialog.showConfirmation(
+          final openQueue = await AppDialog.showConfirmation(
             context: context,
             title: 'Pendaftaran Berhasil!',
             message:
-                'Janji temu Anda dengan ${_selectedDoctor!.name} pada ${selectedDate['full']!} pukul $_selectedTimeSlot WIB telah dikonfirmasi dengan nomor antrean A-14.',
+                'Janji temu Anda dengan ${_selectedDoctor!.name} pada ${selectedDate['full']!} pukul $_selectedTimeSlot WIB telah dikonfirmasi dengan nomor antrean ${user.queueNumber}.',
             confirmLabel: 'Lihat Tiket Antrean',
             icon: Icons.check_circle_rounded,
             confirmColor: AppColors.primary,
           );
+          if (openQueue == true && mounted) {
+            Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const QueuePage()));
+          }
         },
       ),
     );
@@ -257,6 +276,7 @@ class _BookingPageState extends State<BookingPage> {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
               child: AppSearchBar(
                 hintText: 'Cari nama dokter atau poli...',
+                onChanged: (val) => setState(() => _searchQuery = val),
                 onFilterTap: () {
                   AppSnackBar.showInfo(context, 'Filter jadwal dan fasilitas');
                 },

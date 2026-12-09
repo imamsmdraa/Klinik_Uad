@@ -6,6 +6,7 @@ import '../../../../services/pin_service.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_shadows.dart';
 import '../../../../shared/theme/app_spacing.dart';
+import '../../../../shared/theme/app_typography.dart';
 import '../../../../shared/widgets/app_cards.dart';
 import '../../../../shared/widgets/app_dialogs.dart';
 import '../../../../shared/widgets/app_text_field.dart';
@@ -726,7 +727,7 @@ class _DetailField extends StatelessWidget {
           child: RichText(
             text: TextSpan(
               style: const TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: AppTypography.fontFamily,
                 fontSize: 12,
                 color: AppColors.textPrimary,
                 height: 1.35,

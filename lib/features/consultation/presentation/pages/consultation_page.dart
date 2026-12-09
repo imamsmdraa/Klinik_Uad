@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../providers/app_providers.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_shadows.dart';
 import '../../../../shared/theme/app_spacing.dart';
@@ -6,14 +8,14 @@ import '../../../../shared/widgets/app_buttons.dart';
 import '../../../../shared/widgets/app_cards.dart';
 import '../../../../shared/widgets/app_dialogs.dart';
 
-class ConsultationPage extends StatefulWidget {
+class ConsultationPage extends ConsumerStatefulWidget {
   const ConsultationPage({super.key});
 
   @override
-  State<ConsultationPage> createState() => _ConsultationPageState();
+  ConsumerState<ConsultationPage> createState() => _ConsultationPageState();
 }
 
-class _ConsultationPageState extends State<ConsultationPage> {
+class _ConsultationPageState extends ConsumerState<ConsultationPage> {
   int _tabIndex = 0; // 0: Konselor & Psikolog, 1: Chat Konsultasi
 
   final List<_ChatMessage> _messages = [
@@ -44,10 +46,11 @@ class _ConsultationPageState extends State<ConsultationPage> {
 
   void _sendMessage() {
     if (_chatController.text.trim().isEmpty) return;
+    final user = ref.read(currentUserProvider);
     setState(() {
       _messages.add(
         _ChatMessage(
-          sender: 'Ahmad Nur Hidayat',
+          sender: user.fullName,
           text: _chatController.text.trim(),
           time: '14:05',
           isMe: true,

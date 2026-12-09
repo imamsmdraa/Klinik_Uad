@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
-/// Typography definitions following Material Design 3 and Inter specifications.
+/// Typography definitions following Material Design 3 and Poppins specifications.
 abstract final class AppTypography {
-  static const String fontFamily = 'Inter';
+  static const String fontFamily = 'Poppins';
   static const List<String> fontFamilyFallback = [
-    'Inter',
+    'Poppins',
     'Roboto',
     '-apple-system',
     'BlinkMacSystemFont',

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_spacing.dart';
-import '../../../../shared/widgets/app_buttons.dart';
 import '../../../../shared/widgets/clinic_logo.dart';
 
 class IntroPage extends StatelessWidget {
@@ -24,58 +23,224 @@ class IntroPage extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
+                stops: const [0.0, 0.42, 0.78, 1.0],
                 colors: [
-                  Colors.black.withAlpha(35),
-                  AppColors.primaryDark.withAlpha(150),
+                  AppColors.primaryDark.withAlpha(110),
+                  AppColors.primaryDark.withAlpha(75),
+                  AppColors.primaryDark.withAlpha(215),
+                  const Color(0xFF06271C).withAlpha(245),
                 ],
               ),
             ),
           ),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(28, 72, 28, 28),
+              padding: const EdgeInsets.fromLTRB(26, 24, 26, 28),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const ClinicLogo(
-                    size: 52,
-                    backgroundColor: Colors.white,
-                    foregroundColor: AppColors.primaryDark,
+                  // Brand pill top bar
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withAlpha(35),
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: const ClinicLogo(
+                          size: 38,
+                          backgroundColor: Colors.transparent,
+                          foregroundColor: AppColors.primaryDark,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withAlpha(35),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: Colors.white.withAlpha(70),
+                          ),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.verified_rounded,
+                              color: Color(0xFF86EFAC),
+                              size: 16,
+                            ),
+                            SizedBox(width: 6),
+                            Text(
+                              'Klinik Pratama UAD',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                   const Spacer(),
+
+                  // Hero Typography
                   Text(
                     'The best\napp for\nyour health',
-                    style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                    style: Theme.of(context).textTheme.displayLarge?.copyWith(
                       color: Colors.white,
-                      fontSize: 44,
-                      height: 1.08,
+                      fontSize: 40,
+                      height: 1.12,
                       fontWeight: FontWeight.w800,
+                      letterSpacing: -0.8,
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Booking dokter, pantau antrean realtime, dan akses rekam medis kampus Universitas Ahmad Dahlan dalam satu genggaman.',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Colors.white.withAlpha(220),
+                      fontSize: 14,
+                      height: 1.55,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Feature Highlights
+                  const Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _IntroFeatureChip(
+                        icon: Icons.calendar_month_rounded,
+                        label: 'Booking Cepat',
+                      ),
+                      _IntroFeatureChip(
+                        icon: Icons.confirmation_number_rounded,
+                        label: 'Antrean Live',
+                      ),
+                      _IntroFeatureChip(
+                        icon: Icons.shield_rounded,
+                        label: 'EMR Terproteksi PIN',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 28),
+
+                  // Primary High-Contrast Login CTA
                   SizedBox(
                     width: double.infinity,
-                    child: AppPrimaryButton(
-                      text: 'Login',
-                      height: 56,
-                      backgroundColor: Colors.white.withAlpha(55),
+                    height: 56,
+                    child: ElevatedButton(
                       onPressed: () => Navigator.pushNamed(context, '/login'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppColors.primaryDark,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusLg,
+                          ),
+                        ),
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Login',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          Icon(Icons.arrow_forward_rounded, size: 20),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Center(
-                    child: TextButton(
+
+                  // Secondary Outlined CTA
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: OutlinedButton(
                       onPressed: () =>
                           Navigator.pushNamed(context, '/register'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        side: BorderSide(
+                          color: Colors.white.withAlpha(130),
+                          width: 1.4,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusLg,
+                          ),
+                        ),
+                      ),
                       child: const Text(
                         'Create Account',
-                        style: TextStyle(color: Colors.white, fontSize: 14),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                 ],
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _IntroFeatureChip extends StatelessWidget {
+  const _IntroFeatureChip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withAlpha(28),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+        border: Border.all(color: Colors.white.withAlpha(55)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: const Color(0xFF86EFAC), size: 14),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

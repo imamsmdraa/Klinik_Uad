@@ -50,7 +50,19 @@ class _MedicationReminderPageState extends State<MedicationReminderPage> {
     ),
   ];
 
-  void _toggleMedication(int index) {
+  List<_MedicineItem> get _filteredMedicines {
+    if (_selectedFilterIndex == 1) {
+      return _medicines.where((m) => !m.isCompleted).toList();
+    }
+    if (_selectedFilterIndex == 2) {
+      return _medicines.where((m) => m.isCompleted).toList();
+    }
+    return _medicines;
+  }
+
+  void _toggleMedication(String id) {
+    final index = _medicines.indexWhere((m) => m.id == id);
+    if (index < 0) return;
     setState(() {
       _medicines[index].isCompleted = !_medicines[index].isCompleted;
     });
@@ -78,6 +90,8 @@ class _MedicationReminderPageState extends State<MedicationReminderPage> {
             icon: const Icon(Icons.add_circle_outline_rounded),
             tooltip: 'Tambah Obat Mandiri',
             onPressed: () {
+              final nameCtrl = TextEditingController();
+              final dosageCtrl = TextEditingController();
               AppBottomSheet.show(
                 context: context,
                 title: 'Tambah Pengingat Obat',
@@ -85,6 +99,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage> {
                 content: Column(
                   children: [
                     TextField(
+                      controller: nameCtrl,
                       decoration: const InputDecoration(
                         labelText: 'Nama Obat',
                         hintText: 'Misal: Multivitamin B Kompleks',
@@ -92,6 +107,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage> {
                     ),
                     const SizedBox(height: 12),
                     TextField(
+                      controller: dosageCtrl,
                       decoration: const InputDecoration(
                         labelText: 'Dosis & Aturan',
                         hintText: 'Misal: 1 tablet 1x sehari',
@@ -101,7 +117,28 @@ class _MedicationReminderPageState extends State<MedicationReminderPage> {
                 ),
                 action: AppPrimaryButton(
                   text: 'Simpan Pengingat',
+                  width: double.infinity,
                   onPressed: () {
+                    final name = nameCtrl.text.trim();
+                    final dosage = dosageCtrl.text.trim();
+                    if (name.isNotEmpty) {
+                      setState(() {
+                        _medicines.add(
+                          _MedicineItem(
+                            id: 'med-${DateTime.now().millisecondsSinceEpoch}',
+                            name: name,
+                            dosage: dosage.isEmpty
+                                ? '1 Tablet · Sesudah makan'
+                                : dosage,
+                            timeSlot: 'Mandiri · 20:00 WIB',
+                            isCompleted: false,
+                            remainingDays: '7 hari lagi',
+                            color: AppColors.primary,
+                            icon: Icons.medication_outlined,
+                          ),
+                        );
+                      });
+                    }
                     Navigator.pop(context);
                     AppSnackBar.showSuccess(
                       context,
@@ -190,26 +227,29 @@ class _MedicationReminderPageState extends State<MedicationReminderPage> {
             const SizedBox(height: 24),
 
             // Tab Filter Pills
-            Row(
-              children: [
-                CategoryPill(
-                  label: 'Hari Ini',
-                  isSelected: _selectedFilterIndex == 0,
-                  onTap: () => setState(() => _selectedFilterIndex = 0),
-                ),
-                const SizedBox(width: 8),
-                CategoryPill(
-                  label: 'Terjadwal',
-                  isSelected: _selectedFilterIndex == 1,
-                  onTap: () => setState(() => _selectedFilterIndex = 1),
-                ),
-                const SizedBox(width: 8),
-                CategoryPill(
-                  label: 'Riwayat Konsumsi',
-                  isSelected: _selectedFilterIndex == 2,
-                  onTap: () => setState(() => _selectedFilterIndex = 2),
-                ),
-              ],
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  CategoryPill(
+                    label: 'Hari Ini',
+                    isSelected: _selectedFilterIndex == 0,
+                    onTap: () => setState(() => _selectedFilterIndex = 0),
+                  ),
+                  const SizedBox(width: 8),
+                  CategoryPill(
+                    label: 'Terjadwal',
+                    isSelected: _selectedFilterIndex == 1,
+                    onTap: () => setState(() => _selectedFilterIndex = 1),
+                  ),
+                  const SizedBox(width: 8),
+                  CategoryPill(
+                    label: 'Riwayat Konsumsi',
+                    isSelected: _selectedFilterIndex == 2,
+                    onTap: () => setState(() => _selectedFilterIndex = 2),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 20),
 
@@ -223,10 +263,10 @@ class _MedicationReminderPageState extends State<MedicationReminderPage> {
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: _medicines.length,
+              itemCount: _filteredMedicines.length,
               separatorBuilder: (context, index) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
-                final med = _medicines[index];
+                final med = _filteredMedicines[index];
 
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
@@ -333,7 +373,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage> {
 
                       // Take / Completed Action
                       InkWell(
-                        onTap: () => _toggleMedication(index),
+                        onTap: () => _toggleMedication(med.id),
                         borderRadius: BorderRadius.circular(12),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),

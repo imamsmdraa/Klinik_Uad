@@ -1,19 +1,24 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../models/demo_account.dart';
+import '../../../../providers/app_providers.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_shadows.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_buttons.dart';
 import '../../../../shared/widgets/app_dialogs.dart';
 
-class DigitalMedicalCardPage extends StatefulWidget {
+class DigitalMedicalCardPage extends ConsumerStatefulWidget {
   const DigitalMedicalCardPage({super.key});
 
   @override
-  State<DigitalMedicalCardPage> createState() => _DigitalMedicalCardPageState();
+  ConsumerState<DigitalMedicalCardPage> createState() =>
+      _DigitalMedicalCardPageState();
 }
 
-class _DigitalMedicalCardPageState extends State<DigitalMedicalCardPage>
+class _DigitalMedicalCardPageState
+    extends ConsumerState<DigitalMedicalCardPage>
     with SingleTickerProviderStateMixin {
   late AnimationController _flipController;
   late Animation<double> _flipAnimation;
@@ -48,6 +53,8 @@ class _DigitalMedicalCardPageState extends State<DigitalMedicalCardPage>
 
   @override
   Widget build(BuildContext context) {
+    final user = ref.watch(currentUserProvider);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Kartu Pasien Digital'),
@@ -80,11 +87,11 @@ class _DigitalMedicalCardPageState extends State<DigitalMedicalCardPage>
                       ..rotateY(angle),
                     alignment: Alignment.center,
                     child: isShowingFront
-                        ? const _CardFrontView()
+                        ? _CardFrontView(user: user)
                         : Transform(
                             transform: Matrix4.identity()..rotateY(math.pi),
                             alignment: Alignment.center,
-                            child: const _CardBackView(),
+                            child: _CardBackView(user: user),
                           ),
                   );
                 },
@@ -220,7 +227,9 @@ class _DigitalMedicalCardPageState extends State<DigitalMedicalCardPage>
 }
 
 class _CardFrontView extends StatelessWidget {
-  const _CardFrontView();
+  const _CardFrontView({required this.user});
+
+  final DemoAccount user;
 
   @override
   Widget build(BuildContext context) {
@@ -300,33 +309,39 @@ class _CardFrontView extends StatelessWidget {
                 child: CustomPaint(painter: _QrCodePainter()),
               ),
               const SizedBox(width: 16),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Ahmad Nur Hidayat',
-                      style: TextStyle(
+                      user.fullName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 17,
+                        fontSize: 16.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.3,
                       ),
                     ),
-                    SizedBox(height: 3),
+                    const SizedBox(height: 3),
                     Text(
-                      'NIM: 2100018099',
-                      style: TextStyle(
+                      user.identityNumber,
+                      style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        fontFamily: 'monospace',
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
-                      'Informatika · S1 Reguler',
-                      style: TextStyle(color: Colors.white60, fontSize: 11),
+                      user.programOrTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11,
+                      ),
                     ),
                   ],
                 ),
@@ -354,13 +369,13 @@ class _CardFrontView extends StatelessWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.accent,
-                      borderRadius: BorderRadius.circular(4),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Text(
-                      'O+',
-                      style: TextStyle(
-                        color: Colors.black,
+                    child: Text(
+                      user.bloodType,
+                      style: const TextStyle(
+                        color: AppColors.primaryDark,
                         fontSize: 11,
                         fontWeight: FontWeight.w900,
                       ),
@@ -386,7 +401,9 @@ class _CardFrontView extends StatelessWidget {
 }
 
 class _CardBackView extends StatelessWidget {
-  const _CardBackView();
+  const _CardBackView({required this.user});
+
+  final DemoAccount user;
 
   @override
   Widget build(BuildContext context) {
@@ -436,54 +453,73 @@ class _CardBackView extends StatelessWidget {
               ),
             ],
           ),
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.warning_amber_rounded,
                     size: 14,
                     color: AppColors.warning,
                   ),
-                  SizedBox(width: 6),
-                  Text(
-                    'Alergi: Penisilin, Makanan Laut (Seafood)',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Alergi: ${user.allergies}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: 6),
+              const SizedBox(height: 6),
               Row(
                 children: [
-                  Icon(Icons.phone_rounded, size: 14, color: AppColors.accent),
-                  SizedBox(width: 6),
-                  Text(
-                    'Kontak Darurat: Ibu Hj. Maryam (0812-3456-7890)',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                  const Icon(
+                    Icons.phone_rounded,
+                    size: 14,
+                    color: AppColors.secondary,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Kontak Darurat: ${user.emergencyContactName} (${user.emergencyContactPhone})',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: 6),
+              const SizedBox(height: 6),
               Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.health_and_safety_outlined,
                     size: 14,
                     color: AppColors.secondary,
                   ),
-                  SizedBox(width: 6),
-                  Text(
-                    'Asuransi: BPJS Kesehatan No. 000182763541',
-                    style: TextStyle(color: Colors.white70, fontSize: 11),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Asuransi: ${user.insuranceNumber}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11,
+                      ),
+                    ),
                   ),
                 ],
               ),

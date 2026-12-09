@@ -56,7 +56,8 @@ abstract final class AppTheme {
       // AppBar Theme
       appBarTheme: AppBarTheme(
         elevation: 0,
-        scrolledUnderElevation: 0,
+        scrolledUnderElevation: 0.5,
+        surfaceTintColor: Colors.transparent,
         backgroundColor: isDark ? const Color(0xFF111827) : Colors.white,
         foregroundColor: isDark ? Colors.white : AppColors.textPrimary,
         centerTitle: false,
@@ -226,18 +227,24 @@ abstract final class AppTheme {
           color: AppColors.primary,
           fontWeight: FontWeight.w700,
           fontSize: 12,
+          fontFamily: AppTypography.fontFamily,
         ),
         unselectedLabelTextStyle: const TextStyle(
           color: AppColors.textSecondary,
           fontWeight: FontWeight.w500,
           fontSize: 12,
+          fontFamily: AppTypography.fontFamily,
         ),
       ),
 
       // SnackBar Theme
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.textPrimary,
-        contentTextStyle: const TextStyle(color: Colors.white, fontSize: 13),
+        backgroundColor: AppColors.primaryDark,
+        contentTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 13,
+          fontFamily: AppTypography.fontFamily,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         ),
