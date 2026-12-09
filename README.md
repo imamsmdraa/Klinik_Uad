@@ -24,10 +24,10 @@ Sinkronisasi memakai ID Android dari main: `id.ac.uad.klinik_uad`. PIN lama deng
 
 ## Status Milestone
 
-| Milestone | Status | Tag git |
-|-----------|--------|---------|
-| M01 Inisiasi | Selesai | m01-initiation |
-| M02 Spesifikasi | Dalam proses | - |
-| M03 Prototipe | Dalam proses | - |
-| M04 Frontend | Dalam proses | - |
-| M05 API | Belum mulai | - |
+| Milestone       | Status       | Tag git              |
+| --------------- | ------------ | -------------------- |
+| M01 Inisiasi    | Selesai      | m01-initiation       |
+| M02 Spesifikasi | Selesai      | m02-specificatiation |
+| M03 Prototipe   | Dalam proses | -                    |
+| M04 Frontend    | Dalam proses | -                    |
+| M05 API         | Belum mulai  | -                    |
