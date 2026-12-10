@@ -1004,7 +1004,7 @@ class _BentoServicesSection extends StatelessWidget {
                 child: _CompactShortcutItem(
                   icon: Icons.medication_rounded,
                   label: 'Jadwal Obat',
-                  gradient: const [Color(0xFFD97706), Color(0xFFF59E0B)],
+                  gradient: const [Color(0xFF0F766E), Color(0xFF14B8A6)],
                   onTap: onMedication,
                 ),
               ),
@@ -1012,7 +1012,7 @@ class _BentoServicesSection extends StatelessWidget {
                 child: _CompactShortcutItem(
                   icon: Icons.badge_rounded,
                   label: 'Kartu Digital',
-                  gradient: const [Color(0xFF0284C7), Color(0xFF38BDF8)],
+                  gradient: const [Color(0xFF0F766E), Color(0xFF14B8A6)],
                   onTap: onDigitalCard,
                 ),
               ),
@@ -1020,7 +1020,7 @@ class _BentoServicesSection extends StatelessWidget {
                 child: _CompactShortcutItem(
                   icon: Icons.monitor_heart_rounded,
                   label: 'Profil Medis',
-                  gradient: const [Color(0xFFE11D48), Color(0xFFFB7185)],
+                  gradient: const [Color(0xFF0F766E), Color(0xFF14B8A6)],
                   onTap: onHealthProfile,
                 ),
               ),
