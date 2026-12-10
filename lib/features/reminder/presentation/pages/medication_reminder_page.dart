@@ -453,7 +453,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage> {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Hubungi apoteker klinik via telekonsultasi farmasi',
+                          'Hubungi kami Via WhatsApp',
                           style: TextStyle(
                             fontSize: 11,
                             color: AppColors.textSecondary,
