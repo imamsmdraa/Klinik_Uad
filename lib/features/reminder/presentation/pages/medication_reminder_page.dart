@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_shadows.dart';
 import '../../../../shared/theme/app_spacing.dart';
@@ -79,6 +80,32 @@ class _MedicationReminderPageState extends State<MedicationReminderPage> {
   int get _takenCount => _medicines.where((m) => m.isCompleted).length;
   double get _progress =>
       _medicines.isEmpty ? 0.0 : _takenCount / _medicines.length;
+
+  Future<void> _openWhatsAppConsult() async {
+    final uri = Uri.https('wa.me', '/6282144193533', {
+      'text':
+          'Halo Apoteker Klinik UAD, saya ingin bertanya terkait penggunaan obat saya.',
+    });
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && mounted) {
+        AppSnackBar.showError(
+          context,
+          'Tidak dapat membuka WhatsApp. Pastikan WhatsApp atau browser tersedia.',
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        AppSnackBar.showError(
+          context,
+          'Gagal membuka tautan WhatsApp. Silakan coba lagi.',
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -444,7 +471,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Punya Pertanyaan Efek Samping Obat?',
+                          'Punya Pertanyaan lain?',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -463,12 +490,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage> {
                     ),
                   ),
                   TextButton(
-                    onPressed: () {
-                      AppSnackBar.showInfo(
-                        context,
-                        'Membuka layanan tanya apoteker...',
-                      );
-                    },
+                    onPressed: _openWhatsAppConsult,
                     child: const Text(
                       'Tanya',
                       style: TextStyle(fontWeight: FontWeight.bold),
