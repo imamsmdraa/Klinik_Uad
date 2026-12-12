@@ -62,8 +62,4 @@ File ini menyimpan kredensial **akun demo lokal (luring)** yang dapat langsung d
 
 ---
 
-## 4. PIN Keamanan Rekam Medis (Tab Rekam Medis)
 
-- Rekam medis dilindungi menggunakan **PIN 4 digit** yang di-hash dengan **PBKDF2-HMAC-SHA256** (120.000 iterasi) melalui `PinService`.
-- Saat pertama kali membuka tab **Rekam Medis** pada perangkat baru, aplikasi akan meminta Anda membuat PIN uji 4 digit baru (disarankan menggunakan PIN uji seperti `1234` atau `8246`, bukan PIN pribadi).
-- Setelah 5 kali salah memasukkan PIN, akses akan dikunci sementara selama 30 detik sebagai proteksi keamanan.
