@@ -10,6 +10,7 @@ import '../../../../shared/widgets/app_buttons.dart';
 import '../../../../shared/widgets/app_cards.dart';
 import '../../../../shared/widgets/app_dialogs.dart';
 import '../../../../shared/widgets/status_badge.dart';
+import 'complete_profile_page.dart';
 import 'digital_medical_card_page.dart';
 
 class ProfilePage extends ConsumerWidget {
@@ -45,173 +46,10 @@ class ProfilePage extends ConsumerWidget {
     );
   }
 
-  void _showEditProfileSheet(
-    BuildContext context,
-    WidgetRef ref,
-    DemoAccount user,
-  ) {
-    final nameCtrl = TextEditingController(text: user.fullName);
-    final unitCtrl = TextEditingController(text: user.facultyOrUnit);
-    final bloodCtrl = TextEditingController(text: user.bloodType);
-    final heightCtrl = TextEditingController(text: '${user.heightCm}');
-    final weightCtrl = TextEditingController(text: '${user.weightKg}');
-    final allergyCtrl = TextEditingController(text: user.allergies);
-    final emergencyNameCtrl = TextEditingController(
-      text: user.emergencyContactName,
-    );
-    final emergencyPhoneCtrl = TextEditingController(
-      text: user.emergencyContactPhone,
-    );
-
-    AppBottomSheet.show(
-      context: context,
-      title: 'Perbarui Profil Medis',
-      subtitle: user.isFirebaseAccount
-          ? 'Perubahan otomatis tersimpan ke Cloud Firestore'
-          : 'Perubahan tersimpan pada sesi demo saat ini',
-      content: Column(
-        children: [
-          TextField(
-            controller: nameCtrl,
-            decoration: const InputDecoration(labelText: 'Nama Lengkap'),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: unitCtrl,
-            decoration: const InputDecoration(labelText: 'Fakultas / Unit'),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: bloodCtrl,
-                  decoration: const InputDecoration(labelText: 'Gol. Darah'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  controller: heightCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Tinggi (cm)'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  controller: weightCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Berat (kg)'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: allergyCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Alergi Obat & Makanan',
-            ),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: emergencyNameCtrl,
-            decoration: const InputDecoration(labelText: 'Nama Kontak Darurat'),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: emergencyPhoneCtrl,
-            keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
-              labelText: 'Nomor Kontak Darurat',
-            ),
-          ),
-        ],
-      ),
-      action: AppPrimaryButton(
-        text: 'Simpan Perubahan',
-        icon: Icons.cloud_done_rounded,
-        width: double.infinity,
-        onPressed: () async {
-          final newName = nameCtrl.text.trim().isEmpty
-              ? user.fullName
-              : nameCtrl.text.trim();
-          final parts = newName
-              .split(RegExp(r'\s+'))
-              .where((p) => p.isNotEmpty)
-              .toList();
-          final newFirst = parts.isEmpty ? user.firstName : parts.first;
-          final newInitials = parts.length >= 2
-              ? '${parts[0][0]}${parts[1][0]}'.toUpperCase()
-              : (newName.length >= 2
-                    ? newName.substring(0, 2).toUpperCase()
-                    : user.initials);
-
-          final newHeight = int.tryParse(heightCtrl.text.trim()) ?? user.heightCm;
-          final newWeight = int.tryParse(weightCtrl.text.trim()) ?? user.weightKg;
-          final heightM = (newHeight > 0 ? newHeight : 170) / 100.0;
-          final bmi = double.parse(
-            (newWeight / (heightM * heightM)).toStringAsFixed(1),
-          );
-          final bmiBadge = bmi < 18.5
-              ? 'Kurang'
-              : (bmi <= 24.9 ? 'Normal' : 'Berlebih');
-          final bmiCategory = bmi < 18.5
-              ? 'Kategori: Berat Badan di Bawah Ideal'
-              : (bmi <= 24.9
-                    ? 'Kategori: Berat Badan Ideal & Sehat'
-                    : 'Kategori: Pemantauan Berat Badan');
-
-          final updated = user.copyWith(
-            fullName: newName,
-            firstName: newFirst,
-            initials: newInitials,
-            facultyOrUnit: unitCtrl.text.trim().isEmpty
-                ? user.facultyOrUnit
-                : unitCtrl.text.trim(),
-            bloodType: bloodCtrl.text.trim().isEmpty
-                ? user.bloodType
-                : bloodCtrl.text.trim().toUpperCase(),
-            heightCm: newHeight,
-            weightKg: newWeight,
-            bmiValue: bmi,
-            bmiBadge: bmiBadge,
-            bmiCategory: bmiCategory,
-            allergies: allergyCtrl.text.trim().isEmpty
-                ? user.allergies
-                : allergyCtrl.text.trim(),
-            emergencyContactName: emergencyNameCtrl.text.trim().isEmpty
-                ? user.emergencyContactName
-                : emergencyNameCtrl.text.trim(),
-            emergencyContactPhone: emergencyPhoneCtrl.text.trim().isEmpty
-                ? user.emergencyContactPhone
-                : emergencyPhoneCtrl.text.trim(),
-          );
-
-          try {
-            final saved = await ref
-                .read(firebaseClinicServiceProvider)
-                .saveProfile(updated);
-            ref.read(currentUserProvider.notifier).state = saved;
-            if (context.mounted) {
-              Navigator.pop(context);
-              AppSnackBar.showSuccess(
-                context,
-                saved.isFirebaseAccount
-                    ? 'Profil medis berhasil disimpan ke Cloud Firestore'
-                    : 'Profil medis berhasil diperbarui',
-              );
-            }
-          } catch (_) {
-            if (context.mounted) {
-              AppSnackBar.showError(
-                context,
-                'Gagal menyimpan profil ke Cloud Firestore. Coba lagi.',
-              );
-            }
-          }
-        },
+  void _openEditProfile(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const CompleteProfilePage(isOnboarding: false),
       ),
     );
   }
@@ -227,8 +65,8 @@ class ProfilePage extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_outlined),
-            tooltip: 'Edit Profil Medis',
-            onPressed: () => _showEditProfileSheet(context, ref, user),
+            tooltip: 'Ubah Data Diri & Medis',
+            onPressed: () => _openEditProfile(context),
           ),
           IconButton(
             icon: const Icon(Icons.switch_account_rounded),
@@ -453,101 +291,156 @@ class ProfilePage extends ConsumerWidget {
             const SizedBox(height: 20),
 
             // Health Biometrics Row (Blood, Height, Weight, BMI)
-            const SectionHeader(title: 'Parameter Fisik & Medis'),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: _BiometricItem(
-                    label: 'Gol. Darah',
-                    value: user.bloodType,
-                    unit: user.rhesusLabel,
-                    color: AppColors.danger,
-                    icon: Icons.water_drop_rounded,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _BiometricItem(
-                    label: 'Tinggi Badan',
-                    value: '${user.heightCm}',
-                    unit: 'cm',
-                    color: AppColors.primary,
-                    icon: Icons.height_rounded,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _BiometricItem(
-                    label: 'Berat Badan',
-                    value: '${user.weightKg}',
-                    unit: 'kg',
-                    color: AppColors.accent,
-                    icon: Icons.monitor_weight_rounded,
-                  ),
-                ),
-              ],
+            SectionHeader(
+              title: 'Parameter Fisik & Medis',
+              actionLabel: user.hasPhysicalData ? 'Ubah' : 'Isi Data',
+              onActionPressed: () => _openEditProfile(context),
             ),
-            const SizedBox(height: 12),
-
-            // BMI Status Card
-            AppCard(
-              padding: const EdgeInsets.all(16),
-              child: Row(
+            const SizedBox(height: 10),
+            if (!user.hasPhysicalData)
+              AppCard(
+                padding: const EdgeInsets.all(20),
+                borderColor: AppColors.primary.withAlpha(65),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryContainer,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Icon(
+                        Icons.assignment_ind_outlined,
+                        color: AppColors.primary,
+                        size: 28,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Parameter Fisik Belum Dilengkapi',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Masukkan golongan darah, tinggi badan, dan berat badan Anda agar IMT dihitung otomatis dan memudahkan layanan Klinik UAD.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.textSecondary,
+                        height: 1.45,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    AppPrimaryButton(
+                      text: 'Lengkapi Data Fisik Sekarang',
+                      icon: Icons.edit_note_rounded,
+                      width: double.infinity,
+                      onPressed: () => _openEditProfile(context),
+                    ),
+                  ],
+                ),
+              )
+            else ...[
+              Row(
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: AppColors.successContainer,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.accessibility_new_rounded,
-                      color: AppColors.success,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Text(
-                              'Indeks Massa Tubuh (IMT): ',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                            Text(
-                              user.bmiValue.toStringAsFixed(1),
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          user.bmiCategory,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.success,
-                          ),
-                        ),
-                      ],
+                    child: _BiometricItem(
+                      label: 'Gol. Darah',
+                      value: user.bloodType,
+                      unit: user.rhesusLabel,
+                      color: AppColors.danger,
+                      icon: Icons.water_drop_rounded,
                     ),
                   ),
-                  StatusBadge(label: user.bmiBadge, type: BadgeType.success),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _BiometricItem(
+                      label: 'Tinggi Badan',
+                      value: '${user.heightCm}',
+                      unit: 'cm',
+                      color: AppColors.primary,
+                      icon: Icons.height_rounded,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _BiometricItem(
+                      label: 'Berat Badan',
+                      value: '${user.weightKg}',
+                      unit: 'kg',
+                      color: AppColors.accent,
+                      icon: Icons.monitor_weight_rounded,
+                    ),
+                  ),
                 ],
               ),
-            ),
+              const SizedBox(height: 12),
+
+              // BMI Status Card
+              AppCard(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.successContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.accessibility_new_rounded,
+                        color: AppColors.success,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Text(
+                                'Indeks Massa Tubuh (IMT): ',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              Text(
+                                user.bmiValue.toStringAsFixed(1),
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            user.bmiCategory,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.success,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    StatusBadge(label: user.bmiBadge, type: BadgeType.success),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
 
             // Allergy & Medical Notes Card
@@ -651,7 +544,7 @@ class ProfilePage extends ConsumerWidget {
                   _SettingsTile(
                     icon: Icons.edit_note_rounded,
                     title: 'Perbarui Data Profil & Medis',
-                    onTap: () => _showEditProfileSheet(context, ref, user),
+                    onTap: () => _openEditProfile(context),
                   ),
                   const Divider(color: AppColors.border, height: 1),
                   _SettingsTile(

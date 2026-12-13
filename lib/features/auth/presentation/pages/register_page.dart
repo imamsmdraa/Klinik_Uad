@@ -57,9 +57,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         ref.read(appointmentsProvider.notifier).state = const [];
         AppSnackBar.showSuccess(
           context,
-          'Akun Firebase berhasil dibuat! Selamat datang, ${result.account!.firstName}.',
+          'Akun berhasil dibuat! Silakan lengkapi data diri dan parameter fisik Anda.',
         );
-        Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false);
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          '/complete-profile',
+          (_) => false,
+        );
         return;
       }
 

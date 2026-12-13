@@ -48,7 +48,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     if (demoAccount != null) {
       ref.read(currentUserProvider.notifier).state = demoAccount;
       ref.read(appointmentsProvider.notifier).state = const [];
-      Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false);
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        demoAccount.isProfileCompleted ? '/' : '/complete-profile',
+        (_) => false,
+      );
       return;
     }
 
@@ -75,7 +79,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           // Tetap lanjut ke beranda bila riwayat belum bisa dimuat.
         }
         if (!mounted) return;
-        Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false);
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          account.isProfileCompleted ? '/' : '/complete-profile',
+          (_) => false,
+        );
         return;
       }
 

@@ -38,6 +38,7 @@ class DemoAccount {
     required this.queueWaitMinutes,
     required this.badgeColorValue,
     this.isFirebaseAccount = false,
+    this.isProfileCompleted = true,
   });
 
   final String id;
@@ -77,6 +78,13 @@ class DemoAccount {
   final String queueWaitMinutes;
   final int badgeColorValue;
   final bool isFirebaseAccount;
+  final bool isProfileCompleted;
+
+  bool get hasPhysicalData =>
+      heightCm > 0 &&
+      weightKg > 0 &&
+      bloodType.trim().isNotEmpty &&
+      bloodType.trim() != '-';
 
   DemoAccount copyWith({
     String? id,
@@ -116,6 +124,7 @@ class DemoAccount {
     String? queueWaitMinutes,
     int? badgeColorValue,
     bool? isFirebaseAccount,
+    bool? isProfileCompleted,
   }) {
     return DemoAccount(
       id: id ?? this.id,
@@ -156,6 +165,7 @@ class DemoAccount {
       queueWaitMinutes: queueWaitMinutes ?? this.queueWaitMinutes,
       badgeColorValue: badgeColorValue ?? this.badgeColorValue,
       isFirebaseAccount: isFirebaseAccount ?? this.isFirebaseAccount,
+      isProfileCompleted: isProfileCompleted ?? this.isProfileCompleted,
     );
   }
 
@@ -196,6 +206,7 @@ class DemoAccount {
       'queueNowServing': queueNowServing,
       'queueWaitMinutes': queueWaitMinutes,
       'badgeColorValue': badgeColorValue,
+      'isProfileCompleted': isProfileCompleted,
     };
   }
 
@@ -235,18 +246,18 @@ class DemoAccount {
       identityNumber: 'ID: UAD-$shortId',
       facultyOrUnit: 'Sivitas Akademika UAD',
       programOrTitle: 'Akun Terverifikasi Firebase',
-      bloodType: 'O+',
-      rhesusLabel: 'Rhesus Positif',
-      heightCm: 168,
-      weightKg: 62,
-      bmiValue: 22.0,
-      bmiCategory: 'Kategori: Berat Badan Ideal & Sehat',
-      bmiBadge: 'Normal',
+      bloodType: '-',
+      rhesusLabel: 'Belum diisi',
+      heightCm: 0,
+      weightKg: 0,
+      bmiValue: 0.0,
+      bmiCategory: 'Lengkapi tinggi & berat badan untuk menghitung IMT',
+      bmiBadge: 'Belum diisi',
       allergies: 'Belum ada catatan alergi',
       chronicConditions: 'Tidak ada catatan penyakit kronis aktif',
       lastVaccination: 'Belum tercatat',
-      emergencyContactName: 'Unit Gawat Darurat Klinik UAD',
-      emergencyContactPhone: '(0274) 563515',
+      emergencyContactName: 'Belum diatur',
+      emergencyContactPhone: '-',
       insuranceNumber: 'Belum tertaut (dapat diisi di Profil)',
       heartRateBpm: 72,
       sleepScore: '90%',
@@ -261,6 +272,7 @@ class DemoAccount {
       queueWaitMinutes: '~18 menit',
       badgeColorValue: 0xFF1F7A4D,
       isFirebaseAccount: true,
+      isProfileCompleted: false,
     );
   }
 
@@ -325,6 +337,8 @@ class DemoAccount {
       badgeColorValue:
           (map['badgeColorValue'] as num?)?.toInt() ?? defaults.badgeColorValue,
       isFirebaseAccount: true,
+      isProfileCompleted: map['isProfileCompleted'] as bool? ??
+          ((map['heightCm'] as num?)?.toInt() ?? 0) > 0,
     );
   }
 }

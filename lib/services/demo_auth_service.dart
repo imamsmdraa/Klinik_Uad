@@ -252,19 +252,19 @@ class DemoAuthRepository {
       identityNumber: 'ID: UAD-${1000 + _accounts.length}',
       facultyOrUnit: 'Sivitas Akademika UAD',
       programOrTitle: 'Akun Terdaftar Lokal',
-      bloodType: 'O+',
-      rhesusLabel: 'Belum diverifikasi',
-      heightCm: 168,
-      weightKg: 62,
-      bmiValue: 22.0,
-      bmiCategory: 'Kategori: Berat Badan Ideal & Sehat',
-      bmiBadge: 'Normal',
+      bloodType: '-',
+      rhesusLabel: 'Belum diisi',
+      heightCm: 0,
+      weightKg: 0,
+      bmiValue: 0.0,
+      bmiCategory: 'Lengkapi tinggi & berat badan untuk menghitung IMT',
+      bmiBadge: 'Belum diisi',
       allergies: 'Belum ada catatan alergi',
       chronicConditions: 'Tidak ada catatan penyakit kronis aktif',
       lastVaccination: 'Belum tercatat',
-      emergencyContactName: 'Layanan Darurat Klinik UAD',
-      emergencyContactPhone: '(0274) 563515',
-      insuranceNumber: 'Belum tertaut (dapat diisi saat kunjungan)',
+      emergencyContactName: 'Belum diatur',
+      emergencyContactPhone: '-',
+      insuranceNumber: 'Belum tertaut (dapat diisi di Profil)',
       heartRateBpm: 72,
       sleepScore: '90%',
       sleepDuration: '7j 30m',
@@ -277,6 +277,7 @@ class DemoAuthRepository {
       queueNowServing: 'A-08',
       queueWaitMinutes: '~20 menit',
       badgeColorValue: 0xFF1F7A4D,
+      isProfileCompleted: false,
     );
 
     if (existingIndex >= 0) {
@@ -285,5 +286,12 @@ class DemoAuthRepository {
       _accounts.add(newAccount);
     }
     return newAccount;
+  }
+
+  void updateAccount(DemoAccount updated) {
+    final idx = _accounts.indexWhere((a) => a.id == updated.id);
+    if (idx >= 0) {
+      _accounts[idx] = updated;
+    }
   }
 }

@@ -166,6 +166,8 @@ void main() {
     expect(restored.firstName, 'Rina');
     expect(restored.initials, 'RK');
     expect(restored.isFirebaseAccount, isTrue);
+    expect(restored.isProfileCompleted, isFalse);
+    expect(restored.hasPhysicalData, isFalse);
 
     final rec = MedicalRecord(
       id: 'REC-2026-999',
@@ -184,4 +186,91 @@ void main() {
     expect(recRestored.diagnosis, 'Kontrol Sehat');
     expect(recRestored.prescriptions, ['Vitamin C 500 mg']);
   });
+
+  testWidgets(
+    'pengguna baru diminta lengkapi data fisik dan dapat mengubahnya di profil',
+    (tester) async {
+      await tester.pumpWidget(const ProviderScope(child: MyApp()));
+
+      // 1. Daftar akun baru
+      await tester.tap(find.text('Buat Akun'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextFormField).at(0), 'Rina Kusuma');
+      await tester.enterText(
+        find.byType(TextFormField).at(1),
+        'rina@webmail.uad.ac.id',
+      );
+      await tester.enterText(find.byType(TextFormField).at(2), 'rahasia123');
+      await tester.enterText(find.byType(TextFormField).at(3), 'rahasia123');
+      await tester.ensureVisible(find.text('Daftar').last);
+      await tester.tap(find.text('Daftar').last);
+      await tester.pumpAndSettle();
+
+      // 2. Masuk dengan akun baru -> diarahkan ke Lengkapi Data Diri
+      await tester.enterText(
+        find.byType(TextFormField).at(0),
+        'rina@webmail.uad.ac.id',
+      );
+      await tester.enterText(find.byType(TextFormField).at(1), 'rahasia123');
+      await tester.ensureVisible(find.text('Masuk').last);
+      await tester.tap(find.text('Masuk').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lengkapi Data Diri'), findsOneWidget);
+
+      // 3. Lewati dulu -> di Profil tampil status belum dilengkapi (bukan data palsu)
+      await tester.tap(find.text('Lewati'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Halo, Rina'), findsOneWidget);
+
+      await tester.tap(find.text('Profil').first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Parameter Fisik Belum Dilengkapi'), findsOneWidget);
+      expect(find.text('168'), findsNothing);
+
+      // 4. Lengkapi data fisik dari Profil -> langsung tampil sesuai input
+      await tester.scrollUntilVisible(
+        find.text('Lengkapi Data Fisik Sekarang'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lengkapi Data Fisik Sekarang'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ubah Data Diri & Medis'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('B+'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('B+'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Tinggi (cm) *'),
+        '165',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Berat (kg) *'),
+        '58',
+      );
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Simpan Perubahan Profil'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Simpan Perubahan Profil'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('B+'), findsOneWidget);
+      expect(find.text('165'), findsOneWidget);
+      expect(find.text('58'), findsOneWidget);
+      expect(find.text('21.3'), findsOneWidget);
+    },
+  );
 }

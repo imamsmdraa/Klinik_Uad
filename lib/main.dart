@@ -34,7 +34,11 @@ Future<void> main() async {
           currentUserProvider.overrideWith((ref) => restoredAccount!),
       ],
       child: KlinikUadApp(
-        initialRoute: restoredAccount != null ? AppRouter.home : AppRouter.intro,
+        initialRoute: restoredAccount == null
+            ? AppRouter.intro
+            : (restoredAccount.isProfileCompleted
+                  ? AppRouter.home
+                  : AppRouter.completeProfile),
       ),
     ),
   );

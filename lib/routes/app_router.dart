@@ -4,6 +4,7 @@ import '../features/appointment/presentation/pages/queue_page.dart';
 import '../features/consultation/presentation/pages/consultation_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/medical_record/presentation/pages/medical_record_page.dart';
+import '../features/profile/presentation/pages/complete_profile_page.dart';
 import '../features/profile/presentation/pages/digital_medical_card_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/reminder/presentation/pages/medication_reminder_page.dart';
@@ -22,6 +23,7 @@ abstract final class AppRouter {
   static const reminder = '/reminder';
   static const consultation = '/consultation';
   static const profile = '/profile';
+  static const completeProfile = '/complete-profile';
   static const digitalCard = '/digital-card';
 
   static final routes = <String, WidgetBuilder>{
@@ -35,6 +37,7 @@ abstract final class AppRouter {
     reminder: (_) => const MedicationReminderPage(),
     consultation: (_) => const ConsultationPage(),
     profile: (_) => const ProfilePage(),
+    completeProfile: (_) => const CompleteProfilePage(isOnboarding: true),
     digitalCard: (_) => const DigitalMedicalCardPage(),
   };
 }
