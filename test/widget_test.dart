@@ -289,6 +289,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Asisten AI Klinik UAD'), findsOneWidget);
-    expect(find.text('Tempel Gemini API Key Anda'), findsOneWidget);
+    expect(find.text('Tulis pertanyaan kesehatan Anda...'), findsOneWidget);
   });
 }

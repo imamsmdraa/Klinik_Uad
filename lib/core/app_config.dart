@@ -27,9 +27,10 @@ abstract final class AppConfig {
   );
 
   /// Gemini API Key untuk fitur Asisten AI Kesehatan.
-  /// Tempelkan API Key Anda pada `defaultValue` di bawah ini,
-  /// atau jalankan dengan `--dart-define=GEMINI_API_KEY=AIza...`,
-  /// atau tempel langsung melalui tombol kunci di halaman Asisten AI.
+  /// Simpan key pada file lokal `.env` (lihat `.env.example`), lalu jalankan:
+  /// `flutter run --dart-define-from-file=.env`
+  /// atau tempel langsung melalui ikon kunci di halaman Asisten AI.
+  /// JANGAN menulis API Key langsung di file ini agar tidak ter-push ke GitHub.
   static const String geminiApiKey = String.fromEnvironment(
     'GEMINI_API_KEY',
     defaultValue: '',
@@ -38,7 +39,7 @@ abstract final class AppConfig {
   /// Model Gemini yang digunakan untuk tanya jawab kesehatan.
   static const String geminiModel = String.fromEnvironment(
     'GEMINI_MODEL',
-    defaultValue: 'gemini-2.5-flash',
+    defaultValue: 'gemini-3.5-flash-lite',
   );
 
   /// Status environment saat ini

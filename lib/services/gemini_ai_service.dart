@@ -168,7 +168,13 @@ Aturan jawaban:
         final parts = content?['parts'] as List<dynamic>?;
         if (parts != null && parts.isNotEmpty) {
           final reply = parts
-              .map((p) => (p as Map<String, dynamic>)['text']?.toString() ?? '')
+              .where(
+                (p) =>
+                    p is Map<String, dynamic> &&
+                    p['thought'] != true &&
+                    p['text'] != null,
+              )
+              .map((p) => (p as Map<String, dynamic>)['text'].toString())
               .join()
               .trim();
           if (reply.isNotEmpty) return reply;
@@ -197,8 +203,9 @@ Aturan jawaban:
           'Gemini API Key tidak valid atau tidak memiliki izin. Periksa kembali API Key Anda.',
         );
       case 404:
-        throw const GeminiException(
-          'Model Gemini tidak ditemukan. Periksa konfigurasi AppConfig.geminiModel.',
+        final detail = serverMessage.isNotEmpty ? ' $serverMessage' : '';
+        throw GeminiException(
+          'Model Gemini (${AppConfig.geminiModel}) tidak tersedia.$detail',
         );
       case 429:
         throw const GeminiException(
