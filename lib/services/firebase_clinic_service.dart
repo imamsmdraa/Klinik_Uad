@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 
 import '../models/clinic_appointment.dart';
 import '../models/demo_account.dart';
@@ -46,7 +47,8 @@ class FirebaseClinicService {
         email: user.email ?? '',
         fullName: user.displayName ?? '',
       );
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Gagal memuat profil Firestore saat pulihkan sesi: $e');
       return DemoAccount.newFirebaseProfile(
         uid: user.uid,
         fullName: user.displayName ?? '',
@@ -66,29 +68,46 @@ class FirebaseClinicService {
       );
     }
 
+    User? user;
     try {
       final credential = await _auth.signInWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
-      final user = credential.user;
-      if (user == null) {
-        return const FirebaseAuthResult.failure(
-          'Gagal memuat data pengguna dari Firebase.',
-        );
-      }
+      user = credential.user;
+    } on FirebaseAuthException catch (e) {
+      debugPrint(
+        'FirebaseAuthException saat login: code=${e.code}, message=${e.message}',
+      );
+      return FirebaseAuthResult.failure(_mapAuthError(e));
+    } catch (e) {
+      debugPrint('Error tak terduga saat login Firebase: $e');
+      return FirebaseAuthResult.failure(
+        'Terjadi kesalahan saat menghubungi Firebase Auth ($e). Periksa koneksi internet Anda.',
+      );
+    }
 
+    if (user == null) {
+      return const FirebaseAuthResult.failure(
+        'Gagal memuat data pengguna dari Firebase.',
+      );
+    }
+
+    try {
       final profile = await _loadOrCreateProfile(
         uid: user.uid,
         email: user.email ?? email.trim(),
         fullName: user.displayName ?? '',
       );
       return FirebaseAuthResult.success(profile);
-    } on FirebaseAuthException catch (e) {
-      return FirebaseAuthResult.failure(_mapAuthError(e));
-    } catch (_) {
-      return const FirebaseAuthResult.failure(
-        'Terjadi kesalahan saat menghubungi server Firebase. Periksa koneksi internet Anda.',
+    } catch (e) {
+      debugPrint('Login Firebase berhasil, tetapi sinkronisasi Firestore gagal: $e');
+      return FirebaseAuthResult.success(
+        DemoAccount.newFirebaseProfile(
+          uid: user.uid,
+          fullName: user.displayName ?? '',
+          email: user.email ?? email.trim(),
+        ),
       );
     }
   }
@@ -105,26 +124,44 @@ class FirebaseClinicService {
       );
     }
 
+    User? user;
     try {
       final credential = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
-      final user = credential.user;
-      if (user == null) {
-        return const FirebaseAuthResult.failure(
-          'Akun gagal dibuat di Firebase.',
-        );
-      }
-
-      await user.updateDisplayName(fullName.trim());
-
-      final profile = DemoAccount.newFirebaseProfile(
-        uid: user.uid,
-        fullName: fullName.trim(),
-        email: email.trim(),
+      user = credential.user;
+    } on FirebaseAuthException catch (e) {
+      debugPrint(
+        'FirebaseAuthException saat daftar: code=${e.code}, message=${e.message}',
       );
+      return FirebaseAuthResult.failure(_mapAuthError(e));
+    } catch (e) {
+      debugPrint('Error tak terduga saat daftar Firebase: $e');
+      return FirebaseAuthResult.failure(
+        'Gagal mendaftar ke Firebase Auth ($e). Periksa koneksi internet Anda.',
+      );
+    }
 
+    if (user == null) {
+      return const FirebaseAuthResult.failure(
+        'Akun gagal dibuat di Firebase.',
+      );
+    }
+
+    try {
+      await user.updateDisplayName(fullName.trim());
+    } catch (e) {
+      debugPrint('Peringatan updateDisplayName gagal: $e');
+    }
+
+    final profile = DemoAccount.newFirebaseProfile(
+      uid: user.uid,
+      fullName: fullName.trim(),
+      email: email.trim(),
+    );
+
+    try {
       await _userDoc(user.uid).set({
         ...profile.toFirestore(),
         'createdAt': FieldValue.serverTimestamp(),
@@ -133,15 +170,13 @@ class FirebaseClinicService {
 
       // Isi contoh rekam medis awal di subkoleksi pengguna agar fitur EMR langsung siap diuji.
       await seedInitialMedicalRecordsIfEmpty(user.uid);
-
-      return FirebaseAuthResult.success(profile);
-    } on FirebaseAuthException catch (e) {
-      return FirebaseAuthResult.failure(_mapAuthError(e));
-    } catch (_) {
-      return const FirebaseAuthResult.failure(
-        'Gagal mendaftar ke Firebase. Periksa koneksi internet Anda.',
+    } catch (e) {
+      debugPrint(
+        'Akun Firebase Auth dibuat, tetapi gagal menulis profil awal ke Firestore: $e',
       );
     }
+
+    return FirebaseAuthResult.success(profile);
   }
 
   /// Mengirim tautan pengaturan ulang kata sandi melalui Firebase Auth.
@@ -153,6 +188,9 @@ class FirebaseClinicService {
       await _auth.sendPasswordResetEmail(email: email.trim());
       return null;
     } on FirebaseAuthException catch (e) {
+      debugPrint(
+        'FirebaseAuthException saat reset password: code=${e.code}, message=${e.message}',
+      );
       return _mapAuthError(e);
     } catch (_) {
       return 'Gagal mengirim email pemulihan kata sandi.';
@@ -296,18 +334,25 @@ class FirebaseClinicService {
   }
 
   String _mapAuthError(FirebaseAuthException e) {
-    switch (e.code) {
+    final normalizedCode = e.code
+        .trim()
+        .toLowerCase()
+        .replaceFirst('auth/', '')
+        .replaceAll('_', '-');
+
+    switch (normalizedCode) {
       case 'invalid-email':
         return 'Format alamat email tidak valid.';
       case 'user-disabled':
         return 'Akun ini telah dinonaktifkan. Hubungi admin Klinik UAD.';
       case 'user-not-found':
-        return 'Akun dengan email tersebut belum terdaftar.';
+        return 'Akun dengan email tersebut belum terdaftar di Firebase. Silakan klik "Daftar" terlebih dahulu.';
       case 'wrong-password':
       case 'invalid-credential':
-        return 'Email atau kata sandi tidak sesuai.';
+      case 'invalid-login-credentials':
+        return 'Email atau kata sandi tidak sesuai, atau akun belum terdaftar di Firebase. Silakan cek kembali atau daftar ulang.';
       case 'email-already-in-use':
-        return 'Email sudah terdaftar. Silakan langsung masuk.';
+        return 'Email sudah terdaftar di Firebase. Silakan langsung masuk.';
       case 'weak-password':
         return 'Kata sandi terlalu lemah. Gunakan minimal 6 karakter.';
       case 'too-many-requests':
@@ -315,9 +360,22 @@ class FirebaseClinicService {
       case 'network-request-failed':
         return 'Koneksi internet tidak tersedia. Coba lagi saat terhubung.';
       case 'operation-not-allowed':
-        return 'Login Email/Password belum diaktifkan di Firebase Console.';
+      case 'configuration-not-found':
+      case 'admin-restricted-operation':
+        return 'Metode masuk Email/Kata Sandi belum diaktifkan di Firebase Console (Authentication → Sign-in method).';
+      case 'invalid-api-key':
+      case 'app-not-authorized':
+        return 'Konfigurasi API Key / domain Firebase belum sesuai di Firebase Console.';
+      case 'internal-error':
+        return 'Terjadi kendala pada Firebase Auth. Pastikan metode Email/Kata Sandi sudah diaktifkan di Firebase Console.';
       default:
-        return e.message ?? 'Autentikasi Firebase gagal (${e.code}).';
+        final msg = e.message?.trim() ?? '';
+        final isGenericMsg =
+            msg.isEmpty || msg.toLowerCase() == 'error' || msg == 'null';
+        if (isGenericMsg) {
+          return 'Gagal masuk ke Firebase (kode: ${e.code}). Pastikan akun sudah terdaftar di Firebase Auth & metode Email/Password aktif di Firebase Console.';
+        }
+        return '$msg (kode: ${e.code})';
     }
   }
 }
