@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../models/clinic_appointment.dart';
 import '../../../../providers/app_providers.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_shadows.dart';
@@ -136,6 +137,121 @@ class _BookingPageState extends ConsumerState<BookingPage> {
     }).toList();
   }
 
+  String _generateQueueNumber(String specialty) {
+    final prefix = switch (specialty) {
+      'Poli Gigi' => 'B',
+      'Psikologi' => 'P',
+      'Penyakit Dalam' => 'C',
+      _ => 'A',
+    };
+    final count = ref.read(appointmentsProvider).length + 14;
+    return '$prefix-${count.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _showBookingHistory() async {
+    final user = ref.read(currentUserProvider);
+    var items = ref.read(appointmentsProvider);
+
+    if (user.isFirebaseAccount) {
+      try {
+        items = await ref
+            .read(firebaseClinicServiceProvider)
+            .getAppointments(user);
+        if (mounted) {
+          ref.read(appointmentsProvider.notifier).state = items;
+        }
+      } catch (_) {
+        // Gunakan daftar tersimpan sementara bila gagal mengambil dari jaringan.
+      }
+    }
+
+    if (!mounted) return;
+
+    AppBottomSheet.show(
+      context: context,
+      title: 'Riwayat Pendaftaran',
+      subtitle: user.isFirebaseAccount
+          ? 'Tersimpan di Cloud Firestore untuk ${user.fullName}'
+          : 'Daftar janji temu sesi ${user.fullName}',
+      content: items.isEmpty
+          ? const Padding(
+              padding: EdgeInsets.symmetric(vertical: 20),
+              child: Center(
+                child: Text(
+                  'Belum ada pendaftaran janji temu.\nSilakan pilih dokter dan buat janji baru.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                    height: 1.45,
+                  ),
+                ),
+              ),
+            )
+          : Column(
+              children: [
+                for (final apt in items) ...[
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryContainer,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            apt.queueNumber,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.primaryDark,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                apt.doctorName,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13.5,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${apt.clinicType} · Status: ${apt.status}',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+    );
+  }
+
   void _showBookingConfirmation() {
     if (_selectedDoctor == null || _selectedTimeSlot == null) {
       AppSnackBar.showError(context, 'Pilih dokter dan jam terlebih dahulu');
@@ -144,6 +260,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
 
     final selectedDate = _dates[_selectedDateIndex];
     final user = ref.read(currentUserProvider);
+    final nextQueueNumber = _generateQueueNumber(_selectedDoctor!.specialty);
 
     AppBottomSheet.show(
       context: context,
@@ -219,9 +336,9 @@ class _BookingPageState extends ConsumerState<BookingPage> {
             highlightColor: AppColors.success,
           ),
           const SizedBox(height: 10),
-          const _ConfirmationRow(
+          _ConfirmationRow(
             label: 'Nomor Antrean Didapat',
-            value: 'A-14 (Estimasi antrean langsung)',
+            value: '$nextQueueNumber (Estimasi antrean langsung)',
             icon: Icons.confirmation_number_outlined,
           ),
         ],
@@ -230,12 +347,49 @@ class _BookingPageState extends ConsumerState<BookingPage> {
         text: 'Konfirmasi & Dapatkan Antrean',
         icon: Icons.check_circle_outline_rounded,
         onPressed: () async {
+          final now = DateTime.now();
+          final appointment = ClinicAppointment(
+            id: 'apt-${now.millisecondsSinceEpoch}',
+            patientName: user.fullName,
+            studentId: user.identityNumber,
+            clinicType: _selectedDoctor!.specialty,
+            doctorName: _selectedDoctor!.name,
+            queueNumber: nextQueueNumber,
+            appointmentDate: now.add(Duration(days: _selectedDateIndex)),
+            status: 'menunggu',
+            createdAt: now,
+          );
+
+          try {
+            final updatedUser = await ref
+                .read(firebaseClinicServiceProvider)
+                .createAppointment(
+                  user: user,
+                  appointment: appointment,
+                  timeLabel: '$_selectedTimeSlot WIB',
+                );
+            ref.read(currentUserProvider.notifier).state = updatedUser;
+            ref.read(appointmentsProvider.notifier).state = [
+              appointment,
+              ...ref.read(appointmentsProvider),
+            ];
+          } catch (_) {
+            if (mounted) {
+              AppSnackBar.showError(
+                context,
+                'Gagal menyimpan janji temu ke Cloud Firestore.',
+              );
+            }
+            return;
+          }
+
+          if (!mounted) return;
           Navigator.pop(context);
           final openQueue = await AppDialog.showConfirmation(
             context: context,
             title: 'Pendaftaran Berhasil!',
             message:
-                'Janji temu Anda dengan ${_selectedDoctor!.name} pada ${selectedDate['full']!} pukul $_selectedTimeSlot WIB telah dikonfirmasi dengan nomor antrean ${user.queueNumber}.',
+                'Janji temu Anda dengan ${_selectedDoctor!.name} pada ${selectedDate['full']!} pukul $_selectedTimeSlot WIB telah dikonfirmasi${user.isFirebaseAccount ? ' dan tersimpan di Cloud Firestore' : ''} dengan nomor antrean $nextQueueNumber.',
             confirmLabel: 'Lihat Tiket Antrean',
             icon: Icons.check_circle_rounded,
             confirmColor: AppColors.primary,
@@ -260,9 +414,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
           IconButton(
             icon: const Icon(Icons.history_rounded),
             tooltip: 'Riwayat Pendaftaran',
-            onPressed: () {
-              AppSnackBar.showInfo(context, 'Membuka riwayat pendaftaran...');
-            },
+            onPressed: _showBookingHistory,
           ),
         ],
       ),

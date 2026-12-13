@@ -45,6 +45,177 @@ class ProfilePage extends ConsumerWidget {
     );
   }
 
+  void _showEditProfileSheet(
+    BuildContext context,
+    WidgetRef ref,
+    DemoAccount user,
+  ) {
+    final nameCtrl = TextEditingController(text: user.fullName);
+    final unitCtrl = TextEditingController(text: user.facultyOrUnit);
+    final bloodCtrl = TextEditingController(text: user.bloodType);
+    final heightCtrl = TextEditingController(text: '${user.heightCm}');
+    final weightCtrl = TextEditingController(text: '${user.weightKg}');
+    final allergyCtrl = TextEditingController(text: user.allergies);
+    final emergencyNameCtrl = TextEditingController(
+      text: user.emergencyContactName,
+    );
+    final emergencyPhoneCtrl = TextEditingController(
+      text: user.emergencyContactPhone,
+    );
+
+    AppBottomSheet.show(
+      context: context,
+      title: 'Perbarui Profil Medis',
+      subtitle: user.isFirebaseAccount
+          ? 'Perubahan otomatis tersimpan ke Cloud Firestore'
+          : 'Perubahan tersimpan pada sesi demo saat ini',
+      content: Column(
+        children: [
+          TextField(
+            controller: nameCtrl,
+            decoration: const InputDecoration(labelText: 'Nama Lengkap'),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: unitCtrl,
+            decoration: const InputDecoration(labelText: 'Fakultas / Unit'),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: bloodCtrl,
+                  decoration: const InputDecoration(labelText: 'Gol. Darah'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: heightCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Tinggi (cm)'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: weightCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Berat (kg)'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: allergyCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Alergi Obat & Makanan',
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: emergencyNameCtrl,
+            decoration: const InputDecoration(labelText: 'Nama Kontak Darurat'),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: emergencyPhoneCtrl,
+            keyboardType: TextInputType.phone,
+            decoration: const InputDecoration(
+              labelText: 'Nomor Kontak Darurat',
+            ),
+          ),
+        ],
+      ),
+      action: AppPrimaryButton(
+        text: 'Simpan Perubahan',
+        icon: Icons.cloud_done_rounded,
+        width: double.infinity,
+        onPressed: () async {
+          final newName = nameCtrl.text.trim().isEmpty
+              ? user.fullName
+              : nameCtrl.text.trim();
+          final parts = newName
+              .split(RegExp(r'\s+'))
+              .where((p) => p.isNotEmpty)
+              .toList();
+          final newFirst = parts.isEmpty ? user.firstName : parts.first;
+          final newInitials = parts.length >= 2
+              ? '${parts[0][0]}${parts[1][0]}'.toUpperCase()
+              : (newName.length >= 2
+                    ? newName.substring(0, 2).toUpperCase()
+                    : user.initials);
+
+          final newHeight = int.tryParse(heightCtrl.text.trim()) ?? user.heightCm;
+          final newWeight = int.tryParse(weightCtrl.text.trim()) ?? user.weightKg;
+          final heightM = (newHeight > 0 ? newHeight : 170) / 100.0;
+          final bmi = double.parse(
+            (newWeight / (heightM * heightM)).toStringAsFixed(1),
+          );
+          final bmiBadge = bmi < 18.5
+              ? 'Kurang'
+              : (bmi <= 24.9 ? 'Normal' : 'Berlebih');
+          final bmiCategory = bmi < 18.5
+              ? 'Kategori: Berat Badan di Bawah Ideal'
+              : (bmi <= 24.9
+                    ? 'Kategori: Berat Badan Ideal & Sehat'
+                    : 'Kategori: Pemantauan Berat Badan');
+
+          final updated = user.copyWith(
+            fullName: newName,
+            firstName: newFirst,
+            initials: newInitials,
+            facultyOrUnit: unitCtrl.text.trim().isEmpty
+                ? user.facultyOrUnit
+                : unitCtrl.text.trim(),
+            bloodType: bloodCtrl.text.trim().isEmpty
+                ? user.bloodType
+                : bloodCtrl.text.trim().toUpperCase(),
+            heightCm: newHeight,
+            weightKg: newWeight,
+            bmiValue: bmi,
+            bmiBadge: bmiBadge,
+            bmiCategory: bmiCategory,
+            allergies: allergyCtrl.text.trim().isEmpty
+                ? user.allergies
+                : allergyCtrl.text.trim(),
+            emergencyContactName: emergencyNameCtrl.text.trim().isEmpty
+                ? user.emergencyContactName
+                : emergencyNameCtrl.text.trim(),
+            emergencyContactPhone: emergencyPhoneCtrl.text.trim().isEmpty
+                ? user.emergencyContactPhone
+                : emergencyPhoneCtrl.text.trim(),
+          );
+
+          try {
+            final saved = await ref
+                .read(firebaseClinicServiceProvider)
+                .saveProfile(updated);
+            ref.read(currentUserProvider.notifier).state = saved;
+            if (context.mounted) {
+              Navigator.pop(context);
+              AppSnackBar.showSuccess(
+                context,
+                saved.isFirebaseAccount
+                    ? 'Profil medis berhasil disimpan ke Cloud Firestore'
+                    : 'Profil medis berhasil diperbarui',
+              );
+            }
+          } catch (_) {
+            if (context.mounted) {
+              AppSnackBar.showError(
+                context,
+                'Gagal menyimpan profil ke Cloud Firestore. Coba lagi.',
+              );
+            }
+          }
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
@@ -55,16 +226,14 @@ class ProfilePage extends ConsumerWidget {
         title: const Text('Profil & Kesehatan'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            tooltip: 'Edit Profil Medis',
+            onPressed: () => _showEditProfileSheet(context, ref, user),
+          ),
+          IconButton(
             icon: const Icon(Icons.switch_account_rounded),
             tooltip: 'Ganti Akun Demo',
             onPressed: () => _showSwitchDemoSheet(context, ref),
-          ),
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            tooltip: 'Pengaturan',
-            onPressed: () {
-              AppSnackBar.showInfo(context, 'Pengaturan akun dan preferensi');
-            },
           ),
         ],
       ),
@@ -163,26 +332,67 @@ class ProfilePage extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(height: 7),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withAlpha(32),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: Colors.white.withAlpha(45),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withAlpha(32),
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: Colors.white.withAlpha(45),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    user.facultyOrUnit,
+                                    style: const TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              child: Text(
-                                user.facultyOrUnit,
-                                style: const TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: user.isFirebaseAccount
+                                        ? const Color(0xFF22C55E).withAlpha(65)
+                                        : Colors.white.withAlpha(24),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        user.isFirebaseAccount
+                                            ? Icons.cloud_done_rounded
+                                            : Icons.offline_bolt_rounded,
+                                        size: 11,
+                                        color: const Color(0xFFD5F3E3),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        user.isFirebaseAccount
+                                            ? 'Firebase Cloud'
+                                            : 'Mode Demo',
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
+                              ],
                             ),
                           ],
                         ),
@@ -439,6 +649,12 @@ class ProfilePage extends ConsumerWidget {
               child: Column(
                 children: [
                   _SettingsTile(
+                    icon: Icons.edit_note_rounded,
+                    title: 'Perbarui Data Profil & Medis',
+                    onTap: () => _showEditProfileSheet(context, ref, user),
+                  ),
+                  const Divider(color: AppColors.border, height: 1),
+                  _SettingsTile(
                     icon: Icons.switch_account_rounded,
                     title: 'Ganti Akun Demo (${user.username})',
                     onTap: () => _showSwitchDemoSheet(context, ref),
@@ -495,11 +711,15 @@ class ProfilePage extends ConsumerWidget {
                   icon: Icons.logout_rounded,
                 );
                 if (confirmed == true && context.mounted) {
-                  Navigator.pushNamedAndRemoveUntil(
-                    context,
-                    '/intro',
-                    (_) => false,
-                  );
+                  await ref.read(firebaseClinicServiceProvider).signOut();
+                  ref.read(appointmentsProvider.notifier).state = const [];
+                  if (context.mounted) {
+                    Navigator.pushNamedAndRemoveUntil(
+                      context,
+                      '/intro',
+                      (_) => false,
+                    );
+                  }
                 }
               },
             ),

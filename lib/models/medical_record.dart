@@ -15,7 +15,6 @@ class MedicalRecord {
   }
 
   final String id;
-  // ponytail: M01 retains display dates; introduce structured dates with the M02 schema.
   final String date;
   final String clinic;
   final String doctor;
@@ -25,4 +24,41 @@ class MedicalRecord {
   final List<String> prescriptions;
   final String labResults;
   final String status;
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'date': date,
+      'clinic': clinic,
+      'doctor': doctor,
+      'diagnosis': diagnosis,
+      'symptoms': symptoms,
+      'vitalSigns': vitalSigns,
+      'prescriptions': prescriptions,
+      'labResults': labResults,
+      'status': status,
+    };
+  }
+
+  factory MedicalRecord.fromMap(Map<String, dynamic> map, {String? docId}) {
+    final rawPrescriptions = map['prescriptions'];
+    final prescriptions = rawPrescriptions is Iterable
+        ? rawPrescriptions.map((e) => e.toString()).toList()
+        : <String>[];
+
+    return MedicalRecord(
+      id: (map['id'] as String?)?.trim().isNotEmpty == true
+          ? map['id'] as String
+          : (docId ?? 'REC-UNKNOWN'),
+      date: map['date'] as String? ?? '-',
+      clinic: map['clinic'] as String? ?? 'Poli Umum',
+      doctor: map['doctor'] as String? ?? '-',
+      diagnosis: map['diagnosis'] as String? ?? '-',
+      symptoms: map['symptoms'] as String? ?? '-',
+      vitalSigns: map['vitalSigns'] as String? ?? '-',
+      prescriptions: prescriptions,
+      labResults: map['labResults'] as String? ?? '-',
+      status: map['status'] as String? ?? 'Selesai',
+    );
+  }
 }

@@ -24,6 +24,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  bool _isLoading = false;
+  String? _registerError;
 
   @override
   void dispose() {
@@ -34,14 +36,48 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     super.dispose();
   }
 
-  void _register() {
+  Future<void> _register() async {
+    if (_isLoading) return;
+    setState(() => _registerError = null);
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final created = ref.read(demoAuthRepositoryProvider).register(
-      fullName: _nameController.text,
-      email: _emailController.text,
-      password: _passwordController.text,
-    );
+    final firebaseService = ref.read(firebaseClinicServiceProvider);
+    if (firebaseService.isAvailable) {
+      setState(() => _isLoading = true);
+      final result = await firebaseService.registerWithEmail(
+        fullName: _nameController.text,
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+
+      if (result.isSuccess && result.account != null) {
+        ref.read(currentUserProvider.notifier).state = result.account!;
+        ref.read(appointmentsProvider.notifier).state = const [];
+        AppSnackBar.showSuccess(
+          context,
+          'Akun Firebase berhasil dibuat! Selamat datang, ${result.account!.firstName}.',
+        );
+        Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false);
+        return;
+      }
+
+      setState(() {
+        _registerError =
+            result.errorMessage ?? 'Pendaftaran akun Firebase gagal.';
+      });
+      return;
+    }
+
+    // Fallback mode lokal / pengujian otomatis saat Firebase belum diinisialisasi
+    final created = ref
+        .read(demoAuthRepositoryProvider)
+        .register(
+          fullName: _nameController.text,
+          email: _emailController.text,
+          password: _passwordController.text,
+        );
 
     AppSnackBar.showSuccess(
       context,
@@ -138,6 +174,40 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                             ),
                           ),
                           const SizedBox(height: 24),
+                          if (_registerError != null) ...[
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(12),
+                              margin: const EdgeInsets.only(bottom: 14),
+                              decoration: BoxDecoration(
+                                color: AppColors.dangerContainer,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: AppColors.danger.withAlpha(80),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.error_outline_rounded,
+                                    color: AppColors.danger,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      _registerError!,
+                                      style: const TextStyle(
+                                        color: AppColors.danger,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                           AuthField(
                             controller: _nameController,
                             hintText: 'Nama Lengkap',
@@ -231,7 +301,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                               boxShadow: AppShadows.primaryGlow,
                             ),
                             child: ElevatedButton(
-                              onPressed: _register,
+                              onPressed: _isLoading ? null : _register,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.transparent,
                                 shadowColor: Colors.transparent,
@@ -242,13 +312,22 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                                   ),
                                 ),
                               ),
-                              child: const Text(
-                                'Daftar',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                              child: _isLoading
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.4,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Text(
+                                      'Daftar',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                             ),
                           ),
                           const SizedBox(height: 22),

@@ -23,6 +23,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _passwordController = TextEditingController();
   bool _rememberMe = true;
   bool _obscurePassword = true;
+  bool _isLoading = false;
   String? _authError;
 
   @override
@@ -32,26 +33,115 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     super.dispose();
   }
 
-  void _login() {
+  Future<void> _login() async {
+    if (_isLoading) return;
     setState(() => _authError = null);
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final authRepo = ref.read(demoAuthRepositoryProvider);
-    final account = authRepo.authenticate(
-      _usernameController.text,
-      _passwordController.text,
-    );
+    final identifier = _usernameController.text.trim();
+    final password = _passwordController.text;
 
-    if (account == null) {
+    // 1. Cek akun demo lokal terlebih dahulu (mendukung username & akun demo cepat)
+    final demoAccount = ref
+        .read(demoAuthRepositoryProvider)
+        .authenticate(identifier, password);
+    if (demoAccount != null) {
+      ref.read(currentUserProvider.notifier).state = demoAccount;
+      ref.read(appointmentsProvider.notifier).state = const [];
+      Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false);
+      return;
+    }
+
+    // 2. Autentikasi nyata via Firebase Auth bila memakai alamat email
+    final firebaseService = ref.read(firebaseClinicServiceProvider);
+    if (firebaseService.isAvailable && identifier.contains('@')) {
+      setState(() => _isLoading = true);
+      final result = await firebaseService.signInWithEmail(
+        email: identifier,
+        password: password,
+      );
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+
+      if (result.isSuccess && result.account != null) {
+        final account = result.account!;
+        ref.read(currentUserProvider.notifier).state = account;
+        try {
+          final history = await firebaseService.getAppointments(account);
+          if (mounted) {
+            ref.read(appointmentsProvider.notifier).state = history;
+          }
+        } catch (_) {
+          // Tetap lanjut ke beranda bila riwayat belum bisa dimuat.
+        }
+        if (!mounted) return;
+        Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false);
+        return;
+      }
+
       setState(() {
         _authError =
+            result.errorMessage ??
             'Nama pengguna/email atau kata sandi salah. Gunakan salah satu Akun Demo di bawah.';
       });
       return;
     }
 
-    ref.read(currentUserProvider.notifier).state = account;
-    Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false);
+    setState(() {
+      _authError =
+          'Nama pengguna/email atau kata sandi salah. Gunakan salah satu Akun Demo di bawah.';
+    });
+  }
+
+  void _showForgotPasswordSheet() {
+    final resetEmailController = TextEditingController(
+      text: _usernameController.text.contains('@')
+          ? _usernameController.text.trim()
+          : '',
+    );
+
+    AppBottomSheet.show(
+      context: context,
+      title: 'Atur Ulang Kata Sandi',
+      subtitle:
+          'Masukkan email akun Firebase Anda untuk menerima tautan pemulihan',
+      content: TextField(
+        controller: resetEmailController,
+        keyboardType: TextInputType.emailAddress,
+        decoration: const InputDecoration(
+          labelText: 'Alamat Email',
+          hintText: 'nama@webmail.uad.ac.id',
+          prefixIcon: Icon(Icons.email_outlined),
+        ),
+      ),
+      action: SizedBox(
+        width: double.infinity,
+        height: 48,
+        child: ElevatedButton(
+          onPressed: () async {
+            final email = resetEmailController.text.trim();
+            if (email.isEmpty || !email.contains('@')) {
+              AppSnackBar.showError(context, 'Masukkan alamat email yang valid');
+              return;
+            }
+            final error = await ref
+                .read(firebaseClinicServiceProvider)
+                .sendPasswordReset(email);
+            if (!mounted) return;
+            Navigator.pop(context);
+            if (error == null) {
+              AppSnackBar.showSuccess(
+                context,
+                'Tautan pengaturan ulang kata sandi telah dikirim ke $email',
+              );
+            } else {
+              AppSnackBar.showError(context, error);
+            }
+          },
+          child: const Text('Kirim Tautan Pemulihan'),
+        ),
+      ),
+    );
   }
 
   void _applyDemoAccount(DemoAccount account, {bool autoLogin = false}) {
@@ -412,9 +502,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               ),
                               const Spacer(),
                               TextButton(
-                                onPressed: () => _showMessage(
-                                  'Fitur pemulihan kata sandi segera tersedia',
-                                ),
+                                onPressed: _showForgotPasswordSheet,
                                 child: const Text(
                                   'Lupa Kata Sandi?',
                                   style: TextStyle(
@@ -440,7 +528,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               boxShadow: AppShadows.primaryGlow,
                             ),
                             child: ElevatedButton(
-                              onPressed: _login,
+                              onPressed: _isLoading ? null : _login,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.transparent,
                                 shadowColor: Colors.transparent,
@@ -451,13 +539,22 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                   ),
                                 ),
                               ),
-                              child: const Text(
-                                'Masuk',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                              child: _isLoading
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.4,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Text(
+                                      'Masuk',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                             ),
                           ),
                         ],
@@ -608,10 +705,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ],
       ),
     );
-  }
-
-  void _showMessage(String message) {
-    AppSnackBar.showInfo(context, message);
   }
 }
 

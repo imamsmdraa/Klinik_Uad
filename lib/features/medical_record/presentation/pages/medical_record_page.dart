@@ -7,6 +7,7 @@ import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_shadows.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/theme/app_typography.dart';
+import '../../../../shared/widgets/app_buttons.dart';
 import '../../../../shared/widgets/app_cards.dart';
 import '../../../../shared/widgets/app_dialogs.dart';
 import '../../../../shared/widgets/app_text_field.dart';
@@ -171,6 +172,121 @@ class _MedicalRecordPageState extends ConsumerState<MedicalRecordPage>
     }
   }
 
+  Future<void> _showAddRecordSheet() async {
+    final diagnosisCtrl = TextEditingController();
+    final doctorCtrl = TextEditingController(text: 'dr. Alya Rahman');
+    final clinicCtrl = TextEditingController(text: 'Poli Umum');
+    final symptomsCtrl = TextEditingController();
+    final prescriptionCtrl = TextEditingController();
+
+    AppBottomSheet.show(
+      context: context,
+      title: 'Tambah Catatan Medis',
+      subtitle: ref.read(currentUserProvider).isFirebaseAccount
+          ? 'Data akan disimpan langsung ke Cloud Firestore'
+          : 'Data akan disimpan ke repositori lokal sesi ini',
+      content: Column(
+        children: [
+          TextField(
+            controller: diagnosisCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Diagnosis',
+              hintText: 'Misal: Pemeriksaan Kesehatan Berkala',
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: clinicCtrl,
+            decoration: const InputDecoration(labelText: 'Poliklinik'),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: doctorCtrl,
+            decoration: const InputDecoration(labelText: 'Dokter Pemeriksa'),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: symptomsCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Keluhan & Gejala',
+              hintText: 'Misal: Kontrol rutin, kondisi bugar',
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: prescriptionCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Resep Obat (pisahkan dengan koma)',
+              hintText: 'Misal: Vitamin C 500 mg (1x1)',
+            ),
+          ),
+        ],
+      ),
+      action: AppPrimaryButton(
+        text: 'Simpan Rekam Medis',
+        icon: Icons.save_rounded,
+        width: double.infinity,
+        onPressed: () async {
+          final diagnosis = diagnosisCtrl.text.trim();
+          if (diagnosis.isEmpty) {
+            AppSnackBar.showError(context, 'Diagnosis wajib diisi');
+            return;
+          }
+          final now = DateTime.now();
+          final prescriptions = prescriptionCtrl.text
+              .split(',')
+              .map((s) => s.trim())
+              .where((s) => s.isNotEmpty)
+              .toList();
+
+          final newRecord = MedicalRecord(
+            id: 'REC-${now.year}-${now.millisecondsSinceEpoch % 10000}',
+            date: '${now.day} Des ${now.year}',
+            clinic: clinicCtrl.text.trim().isEmpty
+                ? 'Poli Umum'
+                : clinicCtrl.text.trim(),
+            doctor: doctorCtrl.text.trim().isEmpty
+                ? 'dr. Alya Rahman'
+                : doctorCtrl.text.trim(),
+            diagnosis: diagnosis,
+            symptoms: symptomsCtrl.text.trim().isEmpty
+                ? 'Pemeriksaan rutin di Klinik UAD'
+                : symptomsCtrl.text.trim(),
+            vitalSigns: 'TD: 118/78 mmHg · Suhu: 36.6°C · Nadi: 74 bpm',
+            prescriptions: prescriptions.isEmpty
+                ? const ['Edukasi pola hidup sehat & istirahat cukup']
+                : prescriptions,
+            labResults: 'Dalam batas normal',
+            status: 'Selesai',
+          );
+
+          try {
+            final repo = ref.read(medicalRecordRepositoryProvider);
+            await repo.add(newRecord);
+            final refreshed = await repo.getAll();
+            if (mounted) {
+              setState(() => _records = refreshed);
+              Navigator.pop(context);
+              AppSnackBar.showSuccess(
+                context,
+                ref.read(currentUserProvider).isFirebaseAccount
+                    ? 'Rekam medis berhasil disimpan ke Cloud Firestore'
+                    : 'Rekam medis berhasil ditambahkan',
+              );
+            }
+          } catch (_) {
+            if (mounted) {
+              AppSnackBar.showError(
+                context,
+                'Gagal menyimpan rekam medis. Silakan coba lagi.',
+              );
+            }
+          }
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!_ready) {
@@ -212,6 +328,11 @@ class _MedicalRecordPageState extends ConsumerState<MedicalRecordPage>
       appBar: AppBar(
         title: const Text('Rekam Medis Elektronik'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.add_circle_outline_rounded),
+            tooltip: 'Tambah Catatan Medis',
+            onPressed: _showAddRecordSheet,
+          ),
           IconButton(
             icon: const Icon(Icons.lock_rounded),
             tooltip: 'Kunci Kembali',
@@ -285,18 +406,22 @@ class _MedicalRecordPageState extends ConsumerState<MedicalRecordPage>
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(
-                      Icons.verified_user_outlined,
+                      ref.watch(currentUserProvider).isFirebaseAccount
+                          ? Icons.cloud_done_outlined
+                          : Icons.verified_user_outlined,
                       size: 18,
                       color: AppColors.primary,
                     ),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Prototipe M01: data sintetis dalam memori, belum untuk pelayanan pasien nyata.',
-                        style: TextStyle(
+                        ref.watch(currentUserProvider).isFirebaseAccount
+                            ? 'Tersinkronisasi dengan Cloud Firestore & dilindungi kunci PIN PBKDF2.'
+                            : 'Mode Demo Lokal: data sintetis dalam memori & dilindungi kunci PIN PBKDF2.',
+                        style: const TextStyle(
                           fontSize: 11,
                           color: AppColors.textSecondary,
                           height: 1.35,
