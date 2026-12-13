@@ -8,6 +8,7 @@ import '../repositories/in_memory_medical_record_repository.dart';
 import '../repositories/medical_record_repository.dart';
 import '../services/demo_auth_service.dart';
 import '../services/firebase_clinic_service.dart';
+import '../services/gemini_ai_service.dart';
 import '../services/pin_service.dart';
 import '../services/secure_storage_service.dart';
 
@@ -22,6 +23,10 @@ final demoAuthRepositoryProvider = Provider<DemoAuthRepository>(
 
 final firebaseClinicServiceProvider = Provider<FirebaseClinicService>(
   (_) => FirebaseClinicService(),
+);
+
+final geminiAiServiceProvider = Provider<GeminiAiService>(
+  (ref) => GeminiAiService(storage: ref.watch(secureStorageProvider)),
 );
 
 /// Menyimpan akun aktif yang sedang login (default ke akun demo utama bila dibuka langsung).

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../features/ai_assistant/presentation/pages/ai_assistant_page.dart';
 import '../features/appointment/presentation/pages/booking_page.dart';
 import '../features/appointment/presentation/pages/queue_page.dart';
 import '../features/consultation/presentation/pages/consultation_page.dart';
@@ -22,6 +23,7 @@ abstract final class AppRouter {
   static const medicalRecord = '/medical-record';
   static const reminder = '/reminder';
   static const consultation = '/consultation';
+  static const aiAssistant = '/ai-assistant';
   static const profile = '/profile';
   static const completeProfile = '/complete-profile';
   static const digitalCard = '/digital-card';
@@ -36,6 +38,7 @@ abstract final class AppRouter {
     medicalRecord: (_) => const MedicalRecordPage(),
     reminder: (_) => const MedicationReminderPage(),
     consultation: (_) => const ConsultationPage(),
+    aiAssistant: (_) => const AiAssistantPage(),
     profile: (_) => const ProfilePage(),
     completeProfile: (_) => const CompleteProfilePage(isOnboarding: true),
     digitalCard: (_) => const DigitalMedicalCardPage(),

@@ -273,4 +273,22 @@ void main() {
       expect(find.text('21.3'), findsOneWidget);
     },
   );
+
+  testWidgets('fitur Asisten AI tampil di Beranda dan membuka halaman chat', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ProviderScope(child: MyApp()));
+    await openHome(tester);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -250));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tanya Asisten AI'), findsOneWidget);
+
+    await tester.tap(find.text('Tanya Asisten AI'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Asisten AI Klinik UAD'), findsOneWidget);
+    expect(find.text('Tempel Gemini API Key Anda'), findsOneWidget);
+  });
 }

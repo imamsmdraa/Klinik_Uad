@@ -26,6 +26,21 @@ abstract final class AppConfig {
     defaultValue: '',
   );
 
+  /// Gemini API Key untuk fitur Asisten AI Kesehatan.
+  /// Tempelkan API Key Anda pada `defaultValue` di bawah ini,
+  /// atau jalankan dengan `--dart-define=GEMINI_API_KEY=AIza...`,
+  /// atau tempel langsung melalui tombol kunci di halaman Asisten AI.
+  static const String geminiApiKey = String.fromEnvironment(
+    'GEMINI_API_KEY',
+    defaultValue: '',
+  );
+
+  /// Model Gemini yang digunakan untuk tanya jawab kesehatan.
+  static const String geminiModel = String.fromEnvironment(
+    'GEMINI_MODEL',
+    defaultValue: 'gemini-2.5-flash',
+  );
+
   /// Status environment saat ini
   static AppEnvironment get environment {
     switch (environmentName.toLowerCase()) {

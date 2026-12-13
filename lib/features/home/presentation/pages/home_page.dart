@@ -8,6 +8,7 @@ import '../../../../shared/theme/app_shadows.dart';
 import '../../../../shared/widgets/app_dialogs.dart';
 import '../../../../shared/widgets/health_visuals.dart';
 import '../../../../shared/widgets/responsive_layout.dart';
+import '../../../ai_assistant/presentation/pages/ai_assistant_page.dart';
 import '../../../appointment/presentation/pages/booking_page.dart';
 import '../../../appointment/presentation/pages/queue_page.dart';
 import '../../../consultation/presentation/pages/consultation_page.dart';
@@ -119,9 +120,19 @@ class _HomeOverviewState extends ConsumerState<_HomeOverview> {
           ),
 
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
+                // Asisten AI Kesehatan (Gemini) sebelum Tips & Artikel
+                _AiAssistantHomeCard(
+                  onOpenChat: ([prompt]) => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => AiAssistantPage(initialPrompt: prompt),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
                 // Tips & Artikel (Editorial Gradient Cards)
                 _SectionTitleRow(
                   title: 'Tips & Artikel',
@@ -1685,6 +1696,223 @@ class _SectionTitleRow extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _AiAssistantHomeCard extends StatelessWidget {
+  const _AiAssistantHomeCard({required this.onOpenChat});
+
+  final void Function([String? prompt]) onOpenChat;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0A3325), Color(0xFF0D5B66), Color(0xFF147A5E)],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0D5B66).withAlpha(65),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(24),
+        child: InkWell(
+          onTap: () => onOpenChat(),
+          borderRadius: BorderRadius.circular(24),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withAlpha(32),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.auto_awesome_rounded,
+                        color: Color(0xFF86EFAC),
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  'Tanya Asisten AI',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 6),
+                              _AiGeminiPill(),
+                            ],
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Tanya jawab gejala ringan, obat, & layanan Klinik UAD',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Color(0xFFD5F3E3),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        size: 17,
+                        color: AppColors.primary,
+                      ),
+                      SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          'Tanya sesuatu seputar kesehatan Anda...',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 18,
+                        color: AppColors.primaryDark,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _AiQuickChip(
+                      label: 'Cek gejala demam',
+                      onTap: () => onOpenChat(
+                        'Apa pertolongan pertama saat demam ringan?',
+                      ),
+                    ),
+                    _AiQuickChip(
+                      label: 'Aturan minum obat',
+                      onTap: () => onOpenChat(
+                        'Bagaimana aturan minum obat sesudah makan yang benar?',
+                      ),
+                    ),
+                    _AiQuickChip(
+                      label: 'Info poli UAD',
+                      onTap: () => onOpenChat(
+                        'Poli apa saja yang tersedia di Klinik UAD?',
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AiGeminiPill extends StatelessWidget {
+  const _AiGeminiPill();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: Colors.white.withAlpha(34),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.white.withAlpha(55)),
+      ),
+      child: const Text(
+        'Gemini',
+        style: TextStyle(
+          color: Color(0xFF86EFAC),
+          fontSize: 9.5,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class _AiQuickChip extends StatelessWidget {
+  const _AiQuickChip({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white.withAlpha(26),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white.withAlpha(45)),
+          ),
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
