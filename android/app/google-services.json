@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "579808484237",
+    "project_id": "klinik-uad",
+    "storage_bucket": "klinik-uad.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:579808484237:android:51cb37523d9df84d8efbc4",
+        "android_client_info": {
+          "package_name": "id.ac.uad.klinik_uad"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBCeV_LCZOf7Gf4aDWiazcmKEdaLoStYHQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

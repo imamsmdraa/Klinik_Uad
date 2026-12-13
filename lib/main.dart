@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/app_config.dart';
 import 'core/app_theme.dart';
 import 'routes/app_router.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +31,20 @@ class KlinikUadApp extends StatelessWidget {
   }
 }
 
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  runApp(
+    const ProviderScope(
+      child: KlinikUadApp(),
+    ),
+  );
+}
 /// Compatibility alias for the default Flutter template entry point.
 class MyApp extends KlinikUadApp {
   const MyApp({super.key});
